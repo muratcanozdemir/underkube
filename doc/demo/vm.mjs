@@ -18,8 +18,12 @@ function start(screen, status) {
   const emulator = new V86(settings);
 
   emulator.add_listener("download-progress", (e) => {
-    if (e.lengthComputable && e.file_name.endsWith("state.zst"))
-      status.textContent = `Downloading the machine: ${(e.loaded / 2 ** 20).toFixed(0)} of ${(e.total / 2 ** 20).toFixed(0)} MiB`;
+    if (!e.file_name.endsWith("state.zst")) return;
+    // A server that compresses, as GitHub Pages does, leaves the browser not
+    // knowing the total. Say what has arrived either way.
+    const size = (bytes) => (bytes / 2 ** 20).toFixed(0);
+    const total = e.lengthComputable ? `of ${size(e.total)} MiB` : "MiB of about 45";
+    status.textContent = `Downloading the machine: ${size(e.loaded)} ${total}. A slow connection takes minutes.`;
   });
   emulator.add_listener("download-error", () => {
     status.textContent = "Could not download the machine. Was the book built with `make site`?";
@@ -42,7 +46,7 @@ export async function runLab(name, container) {
   const status = container.querySelector(".vm-status");
   const screen = container.querySelector(".vm-screen");
   if (!machine) {
-    status.textContent = "Starting…";
+    status.textContent = "Downloading the emulator…";
     machine = start(screen, status);
   }
   // The terminal goes to the button that was pressed.

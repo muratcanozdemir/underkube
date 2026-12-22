@@ -1,5 +1,5 @@
 // Clicks every demo of the built book in a real browser.
-// Usage: serve book/, then
+// Usage: python3 -I tools/serve.py, then
 //   PLAYWRIGHT=/path/to/node_modules/playwright-core node tools/demo_test.mjs http://localhost:8000
 import { createRequire } from "node:module";
 import { readdirSync, readFileSync } from "node:fs";
@@ -52,6 +52,14 @@ for (const [file, labs] of [["memory", [["memory", "still charged"]]], ["tcp", [
   page.on("pageerror", (e) => errors.push(e.message));
   const fetched = [];
   page.on("request", (r) => fetched.push(r.url()));
+  // Everything that the status line says, however briefly.
+  await page.addInitScript(() => {
+    window.said = [];
+    new MutationObserver(() => {
+      for (const p of document.querySelectorAll(".vm-status"))
+        if (window.said.at(-1) !== p.textContent) window.said.push(p.textContent);
+    }).observe(document, { subtree: true, childList: true, characterData: true });
+  });
   await page.goto(`${base}/${file}.html`);
   check(!fetched.some((u) => /state\.zst|v86\.wasm/.test(u)), `${file}: nothing of the machine is fetched before a click`);
   for (const [lab, expected] of labs) {
@@ -64,6 +72,8 @@ for (const [file, labs] of [["memory", [["memory", "still charged"]]], ["tcp", [
       async () => check(false, `lab ${lab}: ${await box.locator(".vm-status").textContent()} ${errors}\n${await page.locator(".xterm-rows").allTextContents()}`),
     );
   }
+  const said = await page.evaluate(() => window.said);
+  check(said.some((t) => /Downloading the machine: [1-9]\d* (MiB )?of/.test(t)), `${file}: the download's progress is shown`);
   check(!errors.length, `${file}: no page errors ${errors}`);
   await page.close();
 }
