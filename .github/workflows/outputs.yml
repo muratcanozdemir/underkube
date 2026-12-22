@@ -1,0 +1,28 @@
+# Runs every experiment again, in a container and in a kind cluster, and fails if
+# the output no longer agrees with what the book shows. The runner's kind and
+# kubectl are used as they come, so that a new Kubernetes release is noticed.
+name: Check the recorded output
+
+on:
+  schedule:
+    - cron: "23 5 * * 1"
+  pull_request:
+    paths: [lab/**, k8s/**, tools/compare.mjs, tools/check_outputs.mjs, Makefile, .github/workflows/outputs.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  outputs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: kind version && kubectl version --client
+      - run: make cluster
+      - run: make outputs
+      - if: ${{ !cancelled() }}
+        run: node tools/check_outputs.mjs

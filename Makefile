@@ -23,6 +23,7 @@ vm: assets ## build the machine that the Linux demos run on (needs Docker and No
 	rm doc/demo/vm/initramfs doc/demo/vm/vmlinuz
 
 vm-test: ## run every experiment in the built machine, against the recorded output
+	node --test tools/compare.test.mjs
 	node tools/vm/test.mjs
 
 site: vm ## build the book, with its demos, into book/

@@ -52,4 +52,6 @@ kernels and other distributions differ in places: whether an ordinary user may
 create a user namespace is a distribution policy, for one, and Ubuntu restricts
 it by default.
 
-`make outputs` runs every experiment again and rewrites the saved output.
+`make outputs` runs every experiment again and rewrites the saved output, and
+`node tools/check_outputs.mjs` then says where it differs in more than ids,
+addresses and timings. CI does both every week.

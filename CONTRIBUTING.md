@@ -2,7 +2,9 @@
 
 1. **The experiment** goes in `lab/NAME.sh` (without Kubernetes) and, where it
    applies, `k8s/NAME.sh`. Add the names to the lists in the `Makefile`, run
-   them, and commit the output in `out/`. Do not edit output by hand.
+   them, and commit the output in `out/`. Do not edit output by hand. Whatever
+   differs from run to run (ids, addresses, timings) needs a rule in
+   `tools/compare.mjs`, or the checks will fail.
 2. **A model**, where the mechanism is not the kernel's, goes in `src/`, with
    tests in `tests/`.
 3. **The page** goes in `doc/NAME.md`, with an entry in `doc/SUMMARY.md` and a

@@ -31,8 +31,8 @@ the client:
 
 <div class="vm-lab" data-lab="netpolicy"></div>
 
-The counter shows three packets for one connection: the client's SYN and its
-retries.
+The counter shows several packets for one connection: the client's SYN and its
+retries. How many fit into three seconds depends on the kernel.
 
 ## In Kubernetes
 
