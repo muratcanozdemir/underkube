@@ -1,0 +1,32 @@
+#!/bin/sh
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin HOME=/root TERM=xterm-256color
+mkdir -p /proc /sys /dev /tmp /var/tmp /mnt /root
+chmod 1777 /tmp
+echo "set enable-bracketed-paste off" >/etc/inputrc
+mount -t proc proc /proc
+mount -t sysfs sys /sys
+mount -t devtmpfs dev /dev
+mkdir -p /dev/pts /dev/shm /run
+mount -t devpts devpts /dev/pts
+mount -t tmpfs tmpfs /dev/shm
+mount -t tmpfs tmpfs /run
+mount -t cgroup2 cgroup2 /sys/fs/cgroup
+for m in $(cat /modules); do modprobe -q "$m"; done
+# A real disk for /var/tmp: the page cache of a file there can be given back,
+# which a file in memory cannot.
+for i in 1 2 3 4 5; do [ -b /dev/sda ] && break; sleep 1; done
+[ -b /dev/sda ] && mkfs.ext4 -q /dev/sda && mount /dev/sda /var/tmp
+hostname lab
+printf '127.0.0.1 localhost lab\n::1 localhost\n' >/etc/hosts
+: >/etc/resolv.conf
+echo lab >/etc/hostname
+# Keep kernel messages off the terminal; dmesg still has them.
+dmesg -n 1
+# As the kubelet sets it: allow mappings larger than the memory.
+echo 1 >/proc/sys/vm/overcommit_memory
+echo root:100000:65536 >/etc/subuid
+cp /etc/subuid /etc/subgid
+stty -F /dev/ttyS0 cols 100 rows 30
+ip link set lo up
+cd /lab
+exec setsid -c sh -c 'exec bash --norc -i </dev/ttyS0 >/dev/ttyS0 2>&1'

@@ -1,0 +1,71 @@
+// Clicks every demo of the built book in a real browser.
+// Usage: serve book/, then
+//   PLAYWRIGHT=/path/to/node_modules/playwright-core node tools/demo_test.mjs http://localhost:8000
+import { createRequire } from "node:module";
+import { readdirSync, readFileSync } from "node:fs";
+
+const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT || "playwright-core");
+const base = process.argv[2] || "http://localhost:8000";
+const pages = readdirSync("doc").filter((f) => f.endsWith(".md") && readFileSync(`doc/${f}`, "utf8").includes("```python,demo"));
+
+const browser = await chromium.launch({ channel: "chrome" });
+let failures = 0;
+const check = (ok, what) => { console.log(ok ? "ok  " : "FAIL", what); failures += !ok; };
+
+for (const file of pages) {
+  const page = await browser.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto(`${base}/${file.replace(".md", ".html")}`);
+  const box = page.locator(".demo-box");
+  await box.getByRole("button", { name: "Run" }).click();
+  await box.locator(".demo-bar button:first-child:enabled").waitFor({ timeout: 60000 });
+  const out = await box.locator(".demo-output").textContent();
+  check(!/Error|Traceback|no output|Could not/.test(out) && !errors.length, `${file}: ${out.trim().split("\n").at(-1)} ${errors}`);
+
+  if (file === "retries.md") {
+    // A slider rewrites the code and runs it again.
+    await box.getByRole("slider").nth(1).fill("0");
+    await box.getByRole("slider").nth(1).dispatchEvent("change");
+    await box.locator(".demo-output", { hasText: /^useful[^]*\nrecovered/ }).waitFor({ timeout: 30000 });
+    check((await box.locator("textarea").inputValue()).includes("retries_each = 0 "), "slider rewrites the code and reruns");
+    await box.locator("textarea").fill("while True:\n    pass");
+    await box.getByRole("button", { name: "Run" }).click();
+    await page.waitForTimeout(1500);
+    await box.getByRole("button", { name: "Stop" }).click();
+    check((await box.locator(".demo-output").textContent()) === "Stopped.", "an endless loop can be stopped");
+    await box.getByRole("button", { name: "Reset" }).click();
+    await box.getByRole("button", { name: "Run" }).click();
+    await box.locator(".demo-output", { hasText: "still down" }).waitFor({ timeout: 60000 });
+    check(true, "it runs again after Reset");
+    const url = page.url();
+    await box.locator("textarea").press("ArrowRight");
+    await page.waitForTimeout(500);
+    check(page.url() === url, "arrow keys in the editor do not turn the page");
+  }
+  await page.close();
+}
+// The Linux lab: the buttons on two pages, the second button reusing the machine.
+for (const [file, labs] of [["memory", [["memory", "still charged"]]], ["tcp", [["tcp", "TcpExtListenDrops: 4"], ["ports", "to port 8002: 10 connections"]]]]) {
+  const page = await browser.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  const fetched = [];
+  page.on("request", (r) => fetched.push(r.url()));
+  await page.goto(`${base}/${file}.html`);
+  check(!fetched.some((u) => /state\.zst|v86\.wasm/.test(u)), `${file}: nothing of the machine is fetched before a click`);
+  for (const [lab, expected] of labs) {
+    const box = page.locator(`.vm-lab[data-lab="${lab}"]`);
+    const started = Date.now();
+    await box.getByRole("button").click();
+    // One machine for the page: its screen stays where it was first opened.
+    await page.locator(".xterm-rows", { hasText: expected }).waitFor({ timeout: 180000 }).then(
+      () => check(true, `lab ${lab} in the browser, ${((Date.now() - started) / 1000).toFixed(0)} s`),
+      async () => check(false, `lab ${lab}: ${await box.locator(".vm-status").textContent()} ${errors}\n${await page.locator(".xterm-rows").allTextContents()}`),
+    );
+  }
+  check(!errors.length, `${file}: no page errors ${errors}`);
+  await page.close();
+}
+await browser.close();
+process.exit(failures ? 1 : 0);
