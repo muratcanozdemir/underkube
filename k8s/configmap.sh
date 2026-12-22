@@ -20,7 +20,10 @@ show() { k exec reader -- sh -c 'echo "directory: $(cat /etc/whole/app.conf)   s
 show
 k create cm app --from-literal=app.conf=level=debug --dry-run=client -o yaml | apply
 start=$(date +%s)
-until k exec reader -- grep -q debug /etc/whole/app.conf 2>/dev/null; do sleep 2; done
+until k exec reader -- grep -q debug /etc/whole/app.conf 2>/dev/null; do
+	[ $(($(date +%s) - start)) -lt 300 ] || { echo 'the volume did not change in 300 s' >&2; exit 1; }
+	sleep 2
+done
 echo "(the kubelet took $(($(date +%s) - start)) s)"
 show
 k exec reader -- ls -la /etc/whole | awk 'NR>3 {print $9, $10, $11}'
