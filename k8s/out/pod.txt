@@ -1,0 +1,13 @@
+namespace  web                  sidecar
+net        net:[4026533866]     net:[4026533866]   shared
+ipc        ipc:[4026534157]     ipc:[4026534157]   shared
+uts        uts:[4026534156]     uts:[4026534156]   shared
+pid        pid:[4026534160]     pid:[4026534163]
+mnt        mnt:[4026534159]     mnt:[4026534162]
+cgroup     cgroup:[4026534161]  cgroup:[4026534164]
+
+sidecar asks 127.0.0.1:8080:
+200
+
+on the node, the process that holds the namespaces:
+pause processes: 10

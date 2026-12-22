@@ -1,0 +1,5 @@
+configmap "held" deleted from underkube namespace
+still here: deletionTimestamp set=yes
+finalizers=["underkube.example/cleanup"]
+remove the finalizer, as its controller would when done:
+Error from server (NotFound): configmaps "held" not found

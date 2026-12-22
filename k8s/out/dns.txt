@@ -1,0 +1,12 @@
+$ cat /etc/resolv.conf
+search underkube.svc.cluster.local svc.cluster.local cluster.local
+nameserver 10.96.0.10
+options ndots:5
+
+lookup of nope.example.com: No address associated with hostname
+
+what CoreDNS was asked:
+A  nope.example.com.underkube.svc.cluster.local.  NXDOMAIN
+A  nope.example.com.svc.cluster.local.  NXDOMAIN
+A  nope.example.com.cluster.local.  NXDOMAIN
+A  nope.example.com.  NOERROR

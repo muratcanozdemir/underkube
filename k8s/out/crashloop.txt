@@ -1,0 +1,5 @@
+restarts=3 waiting=CrashLoopBackOff
+last exit=1
+back-off 40s restarting failed container=c pod=crash
+$ kubectl logs crash
+cannot open config

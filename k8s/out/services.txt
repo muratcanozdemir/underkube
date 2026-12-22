@@ -1,0 +1,19 @@
+kube-proxy mode: iptables
+ClusterIP: 10.96.200.113
+== endpoints ==
+10.244.0.64 ready=true
+10.244.0.63 ready=true
+== rules on the node ==
+-A KUBE-SEP-IZVE2EFQQZTHMSOD -p tcp -m tcp -j DNAT --to-destination 10.244.0.64:8080
+-A KUBE-SEP-UGYY6X5WLBTISCOI -p tcp -m tcp -j DNAT --to-destination 10.244.0.63:8080
+-A KUBE-SVC-LCGYVWYMF3GWTNNZ -m statistic --mode random --probability 0.50000000000 -j KUBE-SEP-UGYY6X5WLBTISCOI
+-A KUBE-SVC-LCGYVWYMF3GWTNNZ -j KUBE-SEP-IZVE2EFQQZTHMSOD
+
+== after one Pod fails its readiness probe ==
+10.244.0.64 ready=true
+10.244.0.63 ready=false
+== rules on the node ==
+-A KUBE-SEP-IZVE2EFQQZTHMSOD -p tcp -m tcp -j DNAT --to-destination 10.244.0.64:8080
+-A KUBE-SVC-LCGYVWYMF3GWTNNZ -j KUBE-SEP-IZVE2EFQQZTHMSOD
+Running restarts=0
+Running restarts=0

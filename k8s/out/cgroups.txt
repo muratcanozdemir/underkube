@@ -1,0 +1,18 @@
+== besteffort: BestEffort ==
+cpu.max            max 100000
+cpu.weight         1
+memory.max         max
+memory.oom.group   1
+oom_score_adj      1000
+== burstable: Burstable ==
+cpu.max            50000 100000
+cpu.weight         35
+memory.max         134217728
+memory.oom.group   1
+oom_score_adj      996
+== guaranteed: Guaranteed ==
+cpu.max            25000 100000
+cpu.weight         35
+memory.max         67108864
+memory.oom.group   1
+oom_score_adj      -997

@@ -1,0 +1,7 @@
+NAME      READY   STATUS             RESTARTS   AGE
+nowhere   0/1     ImagePullBackOff   0          13s
+
+Failed to pull image "registry.invalid/app:1": failed to pull and unpack image 
+"registry.invalid/app:1": failed to resolve reference "registry.invalid/app:1": failed to 
+do request: Head "https://registry.invalid/v2/app/manifests/1": dial tcp: lookup 
+registry.invalid on 172.18.0.1:53: no such host
