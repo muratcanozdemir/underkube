@@ -1,0 +1,10 @@
+== no rules: a listener, and no listener ==
+port 8080: connected after 0.0 s
+port 9999: [Errno 111] Connection refused after 0.0 s
+
+== drop, as a network policy does ==
+port 8080: timed out after 3.0 s
+		tcp dport 8080 counter packets 3 bytes 180 drop
+
+== reject instead ==
+port 8080: [Errno 111] Connection refused after 0.0 s

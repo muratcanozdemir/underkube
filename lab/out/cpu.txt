@@ -1,0 +1,15 @@
+== quota 20 ms in every 100 ms (a limit of 200m) ==
+used 0.62 CPU-seconds in 3 s; longest pause 80 ms
+usage_usec 623477
+nr_periods 31
+nr_throttled 31
+throttled_usec 2452776
+
+== weights: two busy processes on one CPU, 100 against 300 ==
+used 2.99 CPU-seconds in 4 s; longest pause 4 ms
+used 1.02 CPU-seconds in 4 s; longest pause 12 ms
+a: 1.0 CPU-seconds
+b: 3.0 CPU-seconds
+
+== weight 100 alone on that CPU: a request is not a ceiling ==
+used 2.00 CPU-seconds in 2 s; longest pause 0 ms

@@ -1,0 +1,11 @@
+== before any write, the upper layer is empty ==
+== change one byte of a 50 MiB file, edit one, delete one ==
+regular file               52428800  upper/big
+regular file                     23  upper/config
+character special file            0  upper/old
+upper now holds 51 MiB
+== the lower layer is untouched ==
+from the image
+big
+config
+old

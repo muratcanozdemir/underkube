@@ -1,0 +1,16 @@
+== root with every capability ==
+created an interface
+
+== still uid 0, without CAP_NET_ADMIN ==
+0
+RTNETLINK answers: Operation not permitted
+
+== an ordinary user ==
+uid=1000 gid=1000 groups=1000
+CapEff:	0000000000000000
+CapBnd:	000001ffffffffff
+
+== a user namespace: root inside, nobody special outside ==
+inside: uid 0
+         0     100000      65536
+outside, the same process runs as uid 100000

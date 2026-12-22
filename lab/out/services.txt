@@ -1,0 +1,22 @@
+== first try ==
+TimeoutError: timed out
+the node's view of it:
+tcp 6 117 SYN_SENT src=10.244.0.2 dst=10.96.0.10 sport=55728 dport=80 [UNREPLIED] src=10.244.0.11 dst=10.244.0.2 sport=8080 dport=55728
+
+== masquerade, so that the reply has to come back the same way ==
+web2 saw 10.244.0.1
+web1 saw 10.244.0.1
+web2 saw 10.244.0.1
+web1 saw 10.244.0.1
+
+== what the node remembers about one of them ==
+tcp 6 119 TIME_WAIT src=10.244.0.2 dst=10.96.0.10 sport=55734 dport=80 src=10.244.0.11 dst=10.244.0.1 sport=8080 dport=55734 [ASSURED]
+
+== the address answers no ping: there is nothing there ==
+1 packets transmitted, 0 received, 100% packet loss, time 0ms
+
+== web2 dies, but the rule still names it ==
+ConnectionRefusedError: [Errno 111] Connection refused
+web1 saw 10.244.0.1
+ConnectionRefusedError: [Errno 111] Connection refused
+web1 saw 10.244.0.1

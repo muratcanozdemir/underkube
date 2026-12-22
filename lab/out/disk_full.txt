@@ -1,0 +1,9 @@
+== out of inodes, with all the bytes free ==
+file number 100: No space left on device (errno 28)
+none             64M     0   64M   0% /mnt
+none              100   100     0  100% /mnt
+
+== a deleted file that is still open keeps its space ==
+after rm: du says 0 MiB, the filesystem says 40 MiB used
+/mnt/log (deleted)
+after close: du says 0 MiB, the filesystem says 0 MiB used

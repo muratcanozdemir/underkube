@@ -1,0 +1,28 @@
+
+== getaddrinfo('api.example.com') with ndots:5 ==
+  asked A    api.example.com.default.svc.cluster.local
+  asked AAAA api.example.com.default.svc.cluster.local
+  asked A    api.example.com.svc.cluster.local
+  asked AAAA api.example.com.svc.cluster.local
+  asked A    api.example.com.cluster.local
+  asked AAAA api.example.com.cluster.local
+  asked A    api.example.com
+  asked AAAA api.example.com
+  -> 192.0.2.7 after 0.0 s
+
+== getaddrinfo('api.example.com.') with ndots:5 ==
+  asked A    api.example.com
+  asked AAAA api.example.com
+  -> 192.0.2.7 after 0.0 s
+
+== getaddrinfo('api.example.com') with ndots:2 ==
+  asked A    api.example.com
+  asked AAAA api.example.com
+  -> 192.0.2.7 after 0.0 s
+
+== getaddrinfo('api.example.com.') with timeout:2 attempts:2 ==
+  asked A    api.example.com
+  asked AAAA api.example.com
+  asked A    api.example.com
+  asked AAAA api.example.com
+  -> [Errno -3] Temporary failure in name resolution after 4.0 s

@@ -1,0 +1,3 @@
+before:  directory mount: level=info   subPath mount: level=info
+after:   directory mount: level=debug  subPath mount: level=info
+the subPath mount now points at: /volume/..v1/app.conf//deleted
