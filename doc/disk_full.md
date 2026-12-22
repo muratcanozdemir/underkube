@@ -1,0 +1,44 @@
+# A full disk
+
+**Symptom:** `No space left on device`, and `df` shows room.
+
+## Mechanism
+
+A filesystem runs out of two things independently: **blocks** for data and
+**inodes** for files. Both report `ENOSPC`. A third case, a quota, reports
+`EDQUOT`.
+
+And a file's space is freed when the last *name* and the last *open
+descriptor* are gone. Removing a log that a process still writes frees nothing.
+
+## Without Kubernetes
+
+```sh
+{{#include ../lab/disk_full.sh}}
+```
+
+```text
+{{#include ../lab/out/disk_full.txt}}
+```
+
+<div class="vm-lab" data-lab="disk_full"></div>
+
+## In Kubernetes
+
+Volumes, logs, images and writable layers often share the node's one
+filesystem, so one Pod's files can put the whole node into
+[`DiskPressure`](eviction.md).
+
+## Diagnosing
+
+```sh
+df -h; df -i                       # bytes, then inodes
+find /proc/*/fd -ls 2>/dev/null | grep '(deleted)'
+du -xsh /var/log/pods/* /var/lib/containerd/* 2>/dev/null
+```
+
+`du` walks names; `df` asks the filesystem. A large difference between them
+means unnamed files that are still open, or files hidden under a mount. Restart
+the process, or truncate the file through `/proc/<pid>/fd/<n>`.
+
+<link rel="stylesheet" href="demo/vendor/@xterm/xterm/xterm.css">

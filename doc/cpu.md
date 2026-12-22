@@ -1,0 +1,78 @@
+# CPU limits and throttling
+
+**Symptom:** latency is bad, especially at the tail, while CPU graphs show the
+application well under its limit.
+
+## Mechanism
+
+A CPU limit is a quota per period, by default per 100 ms. A limit of `200m` is
+20 ms of CPU time in each period, **shared by all threads**. When it is used up,
+every thread in the cgroup stops until the next period, however idle the
+machine is. A graph averaged over a minute shows low usage and hides this.
+
+A CPU request is a *weight*. It matters only when CPUs are contended, and then
+it divides them in proportion.
+
+## Without Kubernetes
+
+```sh
+{{#include ../lab/cpu.sh}}
+```
+
+```text
+{{#include ../lab/out/cpu.txt}}
+```
+
+<div class="vm-lab" data-lab="cpu"></div>
+
+## The arithmetic
+
+A request needing 50 ms of CPU under a 200m limit takes over 200 ms:
+
+```python
+{{#include ../src/throttle.py}}
+```
+
+```python
+from throttle import latency
+
+assert latency(50, quota_ms=100) == 50               # one CPU: unaffected
+assert latency(50, quota_ms=20) == 210               # 200m
+assert latency(50, quota_ms=20, threads=8) == 201.25  # more threads hardly help
+```
+
+## Try it
+
+How long does one request take under a limit?
+
+```python,demo
+from throttle import latency
+
+work_ms = 50      # 1..200
+limit_m = 200     # 10..1000
+threads = 1       # 1..16
+
+took = latency(work_ms, quota_ms=limit_m / 10, threads=threads)
+free = work_ms / threads
+print(f"unthrottled: {free:6.1f} ms")
+print(f"limit {limit_m}m:  {took:6.1f} ms  ({took / free:.1f} times as long)")
+```
+
+## Diagnosing
+
+`cpu.stat` in the container's cgroup: `nr_throttled / nr_periods` is the share
+of periods in which it was stopped. Prometheus has it as
+`container_cpu_cfs_throttled_periods_total`. Usage below the limit does not
+rule throttling out.
+
+A runtime that sizes its thread pool or garbage collector by the machine's CPU
+count will run many threads into a small quota. Check `GOMAXPROCS`, JVM
+container support, or the equivalent.
+
+## Change one thing
+
+Keep the request and remove the limit: the throttling goes, and under
+contention the weights still protect the neighbours. What you lose is
+predictability, since the application now runs faster when the node is quiet.
+
+<link rel="stylesheet" href="demo/vendor/@xterm/xterm/xterm.css">
