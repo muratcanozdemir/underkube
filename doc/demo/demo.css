@@ -1,0 +1,12 @@
+.demo-box { border: 1px solid var(--table-border-color); border-radius: 6px; padding: 0.8em; margin: 1em 0; }
+.demo-box textarea { box-sizing: border-box; width: 100%; resize: vertical; font-family: var(--mono-font);
+  font-size: var(--code-font-size); background: var(--bg); color: var(--fg); border: 1px solid var(--table-border-color);
+  border-radius: 4px; padding: 0.5em; white-space: pre; }
+.demo-controls label { display: flex; gap: 0.8em; align-items: center; font-family: var(--mono-font); font-size: 0.85em; }
+.demo-controls input { flex: 1; max-width: 20em; }
+.demo-bar { display: flex; gap: 0.5em; margin-top: 0.5em; }
+.demo-bar button { padding: 0.2em 1.2em; cursor: pointer; }
+.demo-output { max-height: 24em; overflow: auto; background: var(--quote-bg); padding: 0.6em; margin-bottom: 0; }
+.vm-lab { border: 1px solid var(--table-border-color); border-radius: 6px; padding: 0.8em; margin: 1em 0; }
+.vm-lab button { padding: 0.2em 1.2em; cursor: pointer; }
+.vm-screen { overflow-x: auto; }

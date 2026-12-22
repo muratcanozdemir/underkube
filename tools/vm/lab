@@ -1,0 +1,26 @@
+#!/bin/sh
+# lab NAME: run an experiment as lab/run.sh does in a container, in namespaces
+# and a cgroup of its own, so that one leaves nothing behind for the next.
+if [ ! -f "/lab/$1.sh" ]; then
+	echo "usage: lab NAME, where NAME is one of:"
+	cd /lab && ls *.sh | grep -vxE 'cgroup.sh|netns.sh|run.sh' | sed 's/\.sh$//' | tr '\n' ' ' | fold -s -w 76
+	echo
+	exit 1
+fi
+CG=/sys/fs/cgroup
+echo '+cpu +memory +pids' >$CG/cgroup.subtree_control
+mkdir -p $CG/run
+# The first process of the new PID namespace moves itself, and so everything that
+# follows, into the cgroup; only then is the cgroup namespace made, rooted there.
+# Its parent stays outside: a cgroup with a stranger in it cannot be divided.
+unshare --pid --fork sh -c 'echo $$ >/sys/fs/cgroup/run/cgroup.procs
+	exec unshare --cgroup --net --mount --uts --ipc --mount-proc sh -c "
+		umount /sys/fs/cgroup && mount -t cgroup2 cgroup2 /sys/fs/cgroup
+		mount -t tmpfs none /run
+		mount -t tmpfs none /tmp
+		ip link set lo up
+		cd /lab && sh /lab/\$0.sh" "$0"' "$1"
+status=$?
+find $CG/run -depth -type d -exec rmdir {} + 2>/dev/null
+rm -rf /var/tmp/big
+exit $status
