@@ -10,4 +10,14 @@ NoNewPrivs:	1
 Seccomp:	2
 touch: cannot touch '/x': Read-only file system
 
-drwxrwsrwx 2 root 2000 4096 Dec 22 08:19 /data
+drwxrwsrwx 2 root 2000 4096 Dec 22 23:18 /data
+
+== which user on the node is uid 0 in the container? ==
+-- default
+0
+         0          0 4294967295
+CapEff:	00000000a80425fb
+-- userns
+0
+         0 3478323200      65536
+CapEff:	00000000a80425fb

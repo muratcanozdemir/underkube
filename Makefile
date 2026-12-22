@@ -38,6 +38,7 @@ cluster: image ## make the kind cluster, with its kubeconfig in .kubeconfig
 	kind create cluster --name underkube --wait 180s
 	kind load docker-image underkube-lab --name underkube
 	sh k8s/clean-node-dns.sh
+	sh k8s/allow-userns.sh
 	@echo 'export KUBECONFIG=$(KUBECONFIG)'
 
 cluster-down: ## delete the cluster
