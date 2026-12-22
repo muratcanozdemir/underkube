@@ -31,10 +31,12 @@ which is to die, does not happen. Your program is usually that process.
 
 ## In Kubernetes
 
-Deleting a Pod runs its `preStop` hook if there is one, sends `SIGTERM` to each
-container's first process, waits out `terminationGracePeriodSeconds` (30 by
-default), and then sends `SIGKILL`. A program that is PID 1 and handles nothing
-is therefore killed late, with whatever it was doing cut off.
+Deleting a Pod starts a countdown of `terminationGracePeriodSeconds` (30 by
+default). Within it, each container's `preStop` hook runs, if there is one, and
+then its first process is sent `SIGTERM`. Whatever is still running when the
+countdown ends is sent `SIGKILL`. A program that is PID 1 and handles nothing is
+therefore killed late, with whatever it was doing cut off. A slow `preStop` hook
+leaves less time after `SIGTERM`.
 
 ```sh
 {{#include ../k8s/termination.sh}}
@@ -57,6 +59,6 @@ is therefore killed late, with whatever it was doing cut off.
 Removing the handler from the polite program makes it behave like the deaf one.
 Endpoints are removed at the same time as `SIGTERM` is sent, not before, so new
 connections may still arrive for a moment: a server should go on accepting for
-a short while, or have a `preStop` delay.
+a short while, or have a `preStop` delay, which is spent from the grace period.
 
 <link rel="stylesheet" href="demo/vendor/@xterm/xterm/xterm.css">
