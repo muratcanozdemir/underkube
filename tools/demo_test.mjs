@@ -77,5 +77,25 @@ for (const [file, labs] of [["memory", [["memory", "still charged"]]], ["tcp", [
   check(!errors.length, `${file}: no page errors ${errors}`);
   await page.close();
 }
+// A download that fails can be tried again, without reloading the page.
+{
+  const page = await browser.newPage();
+  await page.route("**/state.zst", (route) => route.fulfill({ status: 404, body: "not found" }));
+  await page.goto(`${base}/signals.html`);
+  const box = page.locator(`.vm-lab[data-lab="signals"]`);
+  await box.getByRole("button").click();
+  await box.locator(".vm-status", { hasText: "HTTP 404" }).waitFor({ timeout: 60000 }).then(
+    () => check(true, "a failed download is reported"),
+    async () => check(false, `a failed download: ${await box.locator(".vm-status").textContent()}`),
+  );
+  await page.unroute("**/state.zst");
+  await box.getByRole("button").click();
+  await page.locator(".xterm-rows", { hasText: "got SIGTERM" }).waitFor({ timeout: 180000 }).then(
+    () => check(true, "and the next press starts the machine"),
+    async () => check(false, `after a failed download: ${await box.locator(".vm-status").textContent()}`),
+  );
+  check(await page.locator(".xterm").count() === 1, "with one terminal");
+  await page.close();
+}
 await browser.close();
 process.exit(failures ? 1 : 0);

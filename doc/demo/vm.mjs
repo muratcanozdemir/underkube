@@ -25,10 +25,16 @@ function start(screen, status) {
     const total = e.lengthComputable ? `of ${size(e.total)} MiB` : "MiB of about 45";
     status.textContent = `Downloading the machine: ${size(e.loaded)} ${total}. A slow connection takes minutes.`;
   });
-  emulator.add_listener("download-error", () => {
-    status.textContent = "Could not download the machine. Was the book built with `make site`?";
+  const ready = new Promise((resolve, reject) => {
+    emulator.add_listener("emulator-started", resolve);
+    // The emulator asks again by itself after a network or server error, but
+    // gives up in silence when told that there is no such file.
+    emulator.add_listener("download-error", ({ request }) => {
+      if (request.status >= 400 && request.status < 500)
+        reject(new Error(`a download failed (HTTP ${request.status}). Press the button to try again.`));
+      else status.textContent = "The download failed. Trying again…";
+    });
   });
-  const ready = new Promise((resolve) => emulator.add_listener("emulator-started", resolve));
   let bytes = [];
   emulator.add_listener("serial0-output-byte", (byte) => {
     if (!bytes.length) queueMicrotask(() => { terminal.write(new Uint8Array(bytes)); bytes = []; });
@@ -38,7 +44,7 @@ function start(screen, status) {
   ready.then(() => {
     status.textContent = "Running in your browser. It is slower than a real machine.";
     emulator.serial0_send("\n");
-  });
+  }, () => {}); // runLab says what went wrong
   return { emulator, terminal, ready, screen };
 }
 
@@ -56,7 +62,14 @@ export async function runLab(name, container) {
     machine.screen = screen;
     status.textContent = "Running in your browser. It is slower than a real machine.";
   }
-  await machine.ready;
+  try {
+    await machine.ready;
+  } catch (error) {
+    // Forget this machine, so that the next press starts another.
+    machine?.terminal.dispose();
+    machine = null;
+    throw error;
+  }
   machine.emulator.serial0_send(`\x15clear; lab ${name}\n`);
   machine.terminal.focus();
 }
