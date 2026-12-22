@@ -1,0 +1,6 @@
+book/
+doc/demo/vendor/
+doc/demo/py/
+doc/demo/vm/
+__pycache__/
+.kubeconfig
