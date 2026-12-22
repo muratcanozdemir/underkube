@@ -57,8 +57,8 @@ leaves less time after `SIGTERM`.
 ## Change one thing
 
 Removing the handler from the polite program makes it behave like the deaf one.
-Endpoints are removed at the same time as `SIGTERM` is sent, not before, so new
-connections may still arrive for a moment: a server should go on accepting for
+Removal from the endpoints starts when the countdown does, and nothing waits for
+it to take effect, so new connections may still arrive for a moment: a server should go on accepting for
 a short while, or have a `preStop` delay, which is spent from the grace period.
 
 <link rel="stylesheet" href="demo/vendor/@xterm/xterm/xterm.css">
