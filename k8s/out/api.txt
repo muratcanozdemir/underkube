@@ -1,0 +1,11 @@
+== write back the copy read before that change ==
+Error from server (Conflict): error when replacing "STDIN": Operation cannot be fulfilled on configmaps "doc": the object has been modified; please apply your changes to the latest version and try again
+
+== watch from a version etcd has not got any more ==
+{"type":"ERROR","object":{"kind":"Status","apiVersion":"v1","metadata":{},"status":"Failure","message":"too old resource version: 1 (3472)","reason":"Expired","code":410}}
+
+
+== the leases that the control plane holds ==
+NAME                      HOLDER                                                         SECONDS   TRANSITIONS
+kube-scheduler            underkube-control-plane_3090fb49-d4ff-4366-aa0c-9e7533510084   15        0
+kube-controller-manager   underkube-control-plane_960adbb7-c591-423d-9d33-8ddaeee6fb27   15        0

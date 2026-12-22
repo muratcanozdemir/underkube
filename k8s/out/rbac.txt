@@ -1,0 +1,16 @@
+can reader list configmaps? no
+(role now bound)
+can reader list configmaps? yes
+can reader delete configmaps? no
+can reader list secrets? no
+
+Error from server (Forbidden): secrets is forbidden: User "system:serviceaccount:underkube:reader" cannot list resource "secrets" in API group "" in the namespace "underkube"
+
+== admission: authorised, well formed, and still refused ==
+Error from server (Forbidden): pods "plain" is forbidden: violates PodSecurity 
+"restricted:latest": allowPrivilegeEscalation != false (container "plain" must set 
+securityContext.allowPrivilegeEscalation=false), unrestricted capabilities (container 
+"plain" must set securityContext.capabilities.drop=["ALL"]), runAsNonRoot != true (pod or 
+container "plain" must set securityContext.runAsNonRoot=true), seccompProfile (pod or 
+container "plain" must set securityContext.seccompProfile.type to "RuntimeDefault" or 
+"Localhost")

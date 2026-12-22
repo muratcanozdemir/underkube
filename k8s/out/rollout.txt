@@ -1,0 +1,6 @@
+REPLICASET       DESIRED   READY
+web-5949cb6858   3         3
+web-657bdfc965   2         <none>
+available=3
+Available=True MinimumReplicasAvailable
+Progressing=False ProgressDeadlineExceeded

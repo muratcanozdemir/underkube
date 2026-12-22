@@ -1,0 +1,13 @@
+== default ==
+uid=0(root) gid=0(root) groups=0(root)
+CapEff:	00000000a80425fb
+NoNewPrivs:	0
+Seccomp:	0
+== hardened ==
+uid=1000 gid=1000 groups=1000,2000
+CapEff:	0000000000000000
+NoNewPrivs:	1
+Seccomp:	2
+touch: cannot touch '/x': Read-only file system
+
+drwxrwsrwx 2 root 2000 4096 Dec 22 08:19 /data
