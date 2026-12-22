@@ -87,4 +87,11 @@ one went on to the real upstream server.
 `ndots:5` exists so that `service`, `service.namespace` and the longer forms
 all work. Lowering it can break short names that have dots.
 
+## Change one thing
+
+In the experiment, look up `api.example.org`, which does not exist, with
+`ndots:2`. The name is now tried as written first, but the search suffixes are
+still tried after it: eight queries, as before. `ndots` sets the order, and
+saves queries only for names that are found.
+
 <link rel="stylesheet" href="demo/vendor/@xterm/xterm/xterm.css">

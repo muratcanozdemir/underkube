@@ -80,3 +80,9 @@ run, so there are no logs: the event's message is the evidence.
 Behind it are ordinary causes, and the message tells them apart: a name that
 does not resolve, a timeout, a `401` from the registry (credentials), a `404`
 (wrong name or tag), or a rate limit.
+
+## Change one thing
+
+In the demo, set `run_seconds = 600`. The container has now run long enough each
+time for the delay to be forgotten, so it starts again as soon as it exits: a
+fix at 400 s is picked up at 600 s, with no waiting added.

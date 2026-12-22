@@ -64,3 +64,10 @@ writer can overshoot.
 - Evicted Pods remain as records. Their controller has already made new ones,
   perhaps [onto the same node](scheduling.md).
 - A full disk may be [inodes, or a deleted file](disk_full.md).
+
+## Change one thing
+
+In the demo, set `small_priority = 10`. The small Pod moves behind the
+`besteffort` one, but still goes before the big one: priority orders the Pods
+that are over their requests among themselves, and does not excuse one for being
+over.

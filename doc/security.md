@@ -85,4 +85,10 @@ RBAC and ServiceAccounts decide what a workload may ask of the **Kubernetes
 API**. They have no effect on system calls. Capabilities have no effect on the
 API.
 
+## Change one thing
+
+In the capabilities experiment, drop `cap_net_raw` instead of `cap_net_admin`.
+The `ip link add` now succeeds, silently: the capabilities are separate, and taking one away
+does nothing to what another allows.
+
 <link rel="stylesheet" href="demo/vendor/@xterm/xterm/xterm.css">

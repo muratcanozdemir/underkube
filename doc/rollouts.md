@@ -46,3 +46,17 @@ and the broken version replaces everything.
 
 A rollout that misses its progress deadline is only *reported* as failed.
 Nothing rolls it back; `kubectl rollout undo` does.
+
+## Change one thing
+
+Set `maxUnavailable` to 0. With a broken version, one new Pod is made and never
+becomes ready, and all four old ones stay:
+
+```python
+from autoscale import rollout
+
+assert rollout(4, max_unavailable=0, healthy=False)[-1] == (4, 1, 0)
+```
+
+A healthy update then has to start each new Pod before it may stop an old one,
+so it needs room for the extra Pod.

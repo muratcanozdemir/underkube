@@ -32,3 +32,9 @@ the disk, load balancer or record it stood for may live on unowned.
 A Pod stuck `Terminating` is usually different: its node's kubelet has not
 confirmed that the containers stopped. The node may be gone, or a process may
 be in [uninterruptible sleep](storage.md#when-a-filesystem-stops-answering).
+
+## Change one thing
+
+Give the object a second finalizer and remove only the first. The object stays,
+`deletionTimestamp` and all: it goes when the list is empty, so each controller
+can finish its own work without knowing about the others.

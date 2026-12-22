@@ -33,4 +33,11 @@ below the limit.)
 Compare `ip link` MTUs on the Pod, its veth, the tunnel interface and the node.
 `ss -ti` shows the segment size a connection is using.
 
+## Change one thing
+
+Lower the MTU on `a`'s side too: `ip -n a link set eth0 mtu 1400`. A large ping
+that may not be fragmented now fails at once, with `message too long`, and one
+that may is split and gets through. The sender knows the limit of its own link,
+and only of that.
+
 <link rel="stylesheet" href="demo/vendor/@xterm/xterm/xterm.css">

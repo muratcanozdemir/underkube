@@ -51,4 +51,12 @@ Secret volumes are `tmpfs`, so they are not written to the node's disk; anyone
 who can read the files in the container, or be root on the node, can still read
 them.
 
+## Change one thing
+
+Replace the rename with a write into the old file,
+`echo 'level=debug' >volume/..v1/app.conf`, and remove the lines that make and
+delete the directories. Now both mounts show `debug`: the `subPath` mount holds
+an inode, and this changes what is in that inode. The kubelet does not do this,
+because a reader could then see half a file.
+
 <link rel="stylesheet" href="demo/vendor/@xterm/xterm/xterm.css">

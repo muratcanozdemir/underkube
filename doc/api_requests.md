@@ -35,3 +35,10 @@ answers the RBAC question directly. A message naming a webhook or policy means
 RBAC already said yes. A webhook that is down, with `failurePolicy: Fail`,
 blocks every request it covers, including perhaps those that would repair it.
 The API server's audit log records who asked for what and what was answered.
+
+## Change one thing
+
+Add `secrets` to the Role's `--resource` list, and `list secrets` turns from
+`no` to `yes`, with nothing restarted and no new token: authorisation is decided
+on every request. It also lets that account read every Secret in the namespace,
+so a Role is worth reading as a list of what is given away.

@@ -41,4 +41,10 @@ du -xsh /var/log/pods/* /var/lib/containerd/* 2>/dev/null
 means unnamed files that are still open, or files hidden under a mount. Restart
 the process, or truncate the file through `/proc/<pid>/fd/<n>`.
 
+## Change one thing
+
+Mount with `nr_inodes=200` instead of 100. The failure moves to file number 200,
+and `df -h` still shows nothing used: the size of the filesystem had no part in
+it.
+
 <link rel="stylesheet" href="demo/vendor/@xterm/xterm/xterm.css">

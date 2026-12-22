@@ -72,3 +72,9 @@ object whose `resourceVersion` climbs without end.
 
 An **operator** is this, for a resource of your own. Write it so that running
 it twice, or after missing everything, gives the same result.
+
+## Change one thing
+
+In the demo, set `lost = 0`. Both controllers now keep five running, and nothing
+tells them apart. The difference shows only when an event goes missing, which is
+why a controller that acts on events can pass its tests and drift later.

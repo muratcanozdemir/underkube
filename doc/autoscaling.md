@@ -47,3 +47,10 @@ stabilisation window.
 Scaling on a queue's length or on [pressure](pressure.md) often follows the
 need better than utilisation does. More replicas do not help a shared
 bottleneck; a database with a connection limit gets worse.
+
+## Change one thing
+
+In the demo, raise `request_millis` from 200 to 360 and leave the load alone.
+Utilisation now reads 50%, the target, and the autoscaler stays at 4 replicas
+where it had asked for 8. Nothing about the application changed, only the number
+that its usage is divided by.

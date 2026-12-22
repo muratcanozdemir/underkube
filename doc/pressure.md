@@ -41,4 +41,10 @@ the group is busy reclaiming. I/O pressure separates "the disk is slow" from
 "we read a lot". Recent Kubernetes releases report PSI through the kubelet's
 metrics, and the files are readable on any node.
 
+## Change one thing
+
+Remove `taskset -c 0`, on a machine with at least four idle CPUs. The same four
+processes do four times the work, and `cpu.pressure` stays near zero: nobody
+waits. The browser's machine has one CPU, so this needs a real one.
+
 <link rel="stylesheet" href="demo/vendor/@xterm/xterm/xterm.css">

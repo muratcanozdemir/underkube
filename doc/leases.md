@@ -66,3 +66,10 @@ The control plane's own leases are shown with the
 Lease too: when it stops being renewed the node becomes `NotReady`, and after a
 tolerance period its Pods are evicted. The control plane cannot tell a dead
 node from an unreachable one, whose containers may still be running.
+
+## Change one thing
+
+In the demo, set `pause = 15`, and then 16. At 15, `b` never gets the lease and
+`a`'s write is accepted; at 16, `b` takes over and `a` is refused. `b` counts
+the 15 seconds from when it first saw the lease, at second 1, not from when `a`
+wrote it.
