@@ -1,0 +1,54 @@
+# Refused, timed out, reset
+
+**Symptom:** "cannot connect".
+
+## Mechanism
+
+| You see | What happened on the wire | Usual cause |
+|---|---|---|
+| `Connection refused`, at once | a TCP reset answered the SYN | nothing listens on that address and port, or a rule rejects |
+| timeout, after seconds | the SYN was never answered | a drop rule, a wrong route, a dead host, a [full accept queue](tcp.md) |
+| `Network is unreachable`, at once | no route on the sender | routing table |
+| `Connection reset by peer`, later | a reset on an open connection | the peer's process died or closed with data unread, or a middlebox forgot the connection |
+
+Refused is good news in a way: the packet got there and back.
+
+A listener on `127.0.0.1` is reachable only inside its own network namespace.
+It is the commonest cause of "refused" from another Pod.
+
+## Without Kubernetes
+
+A network policy is a packet filter. Dropping and rejecting look different to
+the client:
+
+```sh
+{{#include ../lab/netpolicy.sh}}
+```
+
+```text
+{{#include ../lab/out/netpolicy.txt}}
+```
+
+<div class="vm-lab" data-lab="netpolicy"></div>
+
+The counter shows three packets for one connection: the client's SYN and its
+retries.
+
+## In Kubernetes
+
+A NetworkPolicy does nothing by itself. The network plugin must enforce it; if
+the plugin does not, the object is accepted and ignored.
+
+```sh
+{{#include ../k8s/netpolicy.sh}}
+```
+
+```text
+{{#include ../k8s/out/netpolicy.txt}}
+```
+
+Policies select Pods, add up, and are about connections, not packets: replies
+to an allowed connection are allowed. An egress policy that forgets UDP and TCP
+port 53 to the DNS Pods breaks every name lookup.
+
+<link rel="stylesheet" href="demo/vendor/@xterm/xterm/xterm.css">

@@ -1,0 +1,67 @@
+# Services are address translation
+
+**Symptom:** the Service's address does not answer ping. Requests reach a dead
+Pod. A Pod cannot reach itself through its own Service.
+
+## Mechanism
+
+A ClusterIP is on no interface. It exists only in rules on every node, which
+rewrite the destination of a new connection to one backend's address
+(**DNAT**). The kernel's connection tracker, *conntrack*, remembers the choice,
+rewrites the rest of the connection the same way, and translates replies back.
+
+Two consequences follow. Balancing is per **connection**, not per request, so
+one long-lived HTTP/2 or database connection stays on one Pod. And a reply must
+come back through the node that translated the request.
+
+## Without Kubernetes
+
+One rule stands in for a Service with two backends:
+
+```sh
+{{#include ../lab/services.sh}}
+```
+
+```text
+{{#include ../lab/out/services.txt}}
+```
+
+<div class="vm-lab" data-lab="services"></div>
+
+The first attempt is the fault called *asymmetric routing*, or the hairpin
+problem. It is why a Kubernetes node requires
+`net.bridge.bridge-nf-call-iptables` with bridge networking.
+
+## In Kubernetes
+
+`kube-proxy` writes such rules (with nftables or iptables), and some network
+plugins do the same job with eBPF. It writes them from EndpointSlices, which
+list only the Pods whose [readiness](rollouts.md) probe passes. That answers
+the dead-backend case above: the rule is changed by a controller, after a
+delay, not by the death itself.
+
+```sh
+{{#include ../k8s/services.sh}}
+```
+
+```text
+{{#include ../k8s/out/services.txt}}
+```
+
+The replies need no masquerade here: `kind` routes each Pod's veth through the
+node rather than bridging them, so a reply cannot go round the translation.
+
+## Diagnosing
+
+1. Does the Service have endpoints? `kubectl get endpointslice`. None usually
+   means a selector that matches nothing, or Pods that are not ready.
+2. Does the Pod answer on its own address? If so the application is fine.
+3. Are the rules on the node? `nft list ruleset`, `iptables-save`.
+4. What did conntrack record? `conntrack -L --orig-dst <ClusterIP>`.
+   `[UNREPLIED]` means nothing came back the way it went.
+
+A full conntrack table (`nf_conntrack: table full` in the kernel log, compare
+`nf_conntrack_count` with `nf_conntrack_max`) drops new connections at random
+for every Pod on the node.
+
+<link rel="stylesheet" href="demo/vendor/@xterm/xterm/xterm.css">

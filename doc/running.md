@@ -1,0 +1,53 @@
+# Running the experiments
+
+You need Docker, and for the cluster experiments
+[kind](https://kind.sigs.k8s.io/) and `kubectl`. The models need only Python
+3.10 or newer.
+
+```sh
+make test                 # the models, and the book's links and includes
+make image                # the container the Linux experiments run in
+lab/run.sh memory         # one Linux experiment
+make cluster              # a one-node kind cluster, with its own kubeconfig
+export KUBECONFIG=$PWD/.kubeconfig
+k8s/run.sh oom            # one cluster experiment
+make cluster-down
+```
+
+## What the lab needs, and why
+
+Making namespaces and cgroups takes root. `lab/run.sh` therefore runs each
+script in a throwaway container started with `--privileged`, which gets its own
+cgroup and network namespaces. **A privileged container is not a security
+boundary**: it can do to your machine what root can. Read a script before you
+run it, and use a virtual machine if the machine matters.
+
+`k8s/run.sh` refuses to run unless the current context is `kind-underkube`. It
+deletes what is in the `underkube` namespace before and after each experiment,
+and the DNS one edits and then restores the CoreDNS configuration.
+
+`make cluster` also removes the DNS search domains that the node copies from
+your machine, so that they do not turn up in Pods, or in saved output. Look
+over `lab/out` and `k8s/out` before you publish them.
+
+## In the browser
+
+The pages with a Linux experiment have a button that runs it in your browser, in
+a 32-bit PC emulated by [v86](https://github.com/copy/v86), running Debian with
+Linux 6.1. The scripts are the same. The numbers are not: the machine is many
+times slower than yours and has one CPU, so timings and the CPU experiment's
+figures differ most. The cluster experiments cannot run this way.
+
+In the terminal, `lab` lists the experiments and `lab NAME` runs one in
+namespaces of its own. The scripts are in `/lab`.
+
+The software behind the demos has its own [licences](licenses.md).
+
+## Where the output in this book came from
+
+Ubuntu with Linux 7.0, cgroup v2, x86-64, and the current `kind` release. Older
+kernels and other distributions differ in places: whether an ordinary user may
+create a user namespace is a distribution policy, for one, and Ubuntu restricts
+it by default.
+
+`make outputs` runs every experiment again and rewrites the saved output.

@@ -1,0 +1,48 @@
+# Probes and rolling updates
+
+**Symptom:** a rollout stops half way. Or Pods are restarted just when the
+service is busiest.
+
+## Mechanism
+
+The kubelet runs three kinds of probe: an HTTP request, a TCP connect, a
+gRPC health check or a command.
+
+| Probe | On failure | Ask it |
+|---|---|---|
+| readiness | the Pod is taken out of [Services](services.md) | can it take traffic now? |
+| liveness | the container is restarted | is it broken in a way only a restart cures? |
+| startup | holds off the other two; restart if it never passes | has it finished starting? |
+
+A liveness probe that checks a database restarts every replica when the
+database is slow. One with a short timeout restarts Pods that are only
+[throttled](cpu.md) or busy, moving their load to the others.
+
+A Deployment replaces Pods by scaling a new ReplicaSet up and the old one down,
+never exceeding `maxSurge` above the wanted count nor `maxUnavailable` below it,
+counted by readiness:
+
+```python
+from autoscale import rollout, rollout_bounds
+
+assert rollout_bounds(4) == (5, 3)
+assert rollout(4)[-1] == (0, 4, 4)                     # (old, new, new ready)
+assert rollout(4, healthy=False)[-1] == (3, 2, 0)      # stuck, and still serving
+```
+
+## In Kubernetes
+
+```sh
+{{#include ../k8s/rollout.sh}}
+```
+
+```text
+{{#include ../k8s/out/rollout.txt}}
+```
+
+The update stops with the old Pods still serving: a readiness probe is what
+protects you here. Without one, a Pod is ready as soon as its process starts,
+and the broken version replaces everything.
+
+A rollout that misses its progress deadline is only *reported* as failed.
+Nothing rolls it back; `kubectl rollout undo` does.

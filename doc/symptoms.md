@@ -1,0 +1,33 @@
+# Symptom index
+
+| What you see | Look first at | Chapter |
+|---|---|---|
+| `OOMKilled` | `memory.events`, limit, `memory.stat` | [Memory](memory.md) |
+| Exit 137, not `OOMKilled` | who sent `SIGKILL`: probe, grace period | [Signals](signals.md) |
+| Deletion takes 30 s | PID 1 and `SIGTERM` | [Signals](signals.md) |
+| `CrashLoopBackOff` | `logs --previous`, `lastState` | [Restarts](restarts.md) |
+| Slow, CPU looks low | `cpu.stat` throttling | [CPU](cpu.md) |
+| Slow, nothing looks busy | `*.pressure` | [Pressure](pressure.md) |
+| `fork: Resource temporarily unavailable` | `pids.events` | [Process ids](pids.md) |
+| `Evicted` | node conditions, requests | [Eviction](eviction.md) |
+| `No space left on device` | `df -i`, deleted open files | [A full disk](disk_full.md) |
+| `Operation not permitted` | capabilities, seccomp, security module | [Security](security.md) |
+| Config change not seen | `subPath`, environment variable | [Mounts](mounts.md) |
+| `FailedMount`, hung I/O | driver, kernel log, `D` state | [Volumes](storage.md) |
+| `Connection refused` | listener address and port | [Connections](connections.md) |
+| Connection timeout | drops, policy, routes, accept queue | [Connections](connections.md) |
+| Large transfers hang | MTU | [MTU](mtu.md) |
+| Slow or odd DNS, 5 s delays | `resolv.conf`, `ndots`, lost packets | [DNS](dns.md) |
+| Service unreachable, Pods fine | endpoints, rules, conntrack | [Services](services.md) |
+| Many `CLOSE_WAIT` | the application's `close` | [TCP](tcp.md) |
+| `Cannot assign requested address` | source ports | [TCP](tcp.md) |
+| Certificate error | chain, name, clock | [TLS](tls.md) |
+| 502, 503, 504 | the proxy's log, endpoints, timeouts | [5xx](http_errors.md) |
+| `ImagePullBackOff` | the event's message | [Restarts](restarts.md#imagepullbackoff) |
+| `401`, `403`, webhook refusal | identity, RBAC, admission | [Refused requests](api_requests.md) |
+| `Pending` | `FailedScheduling` reasons, requests | [Scheduling](scheduling.md) |
+| Rollout stuck | readiness, ReplicaSets | [Rollouts](rollouts.md) |
+| `the object has been modified` | concurrent writers | [API server](watches.md) |
+| `NotReady` node | kubelet, its Lease, pressure | [Leases](leases.md) |
+| Stuck `Terminating` | finalizers, kubelet, `D` state | [Deletion](deletion.md) |
+| Down after the cause is fixed | retries, queues | [Cascades](retries.md) |
