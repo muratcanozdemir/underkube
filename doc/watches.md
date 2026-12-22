@@ -82,3 +82,10 @@ wrote what.
 Slow etcd (usually slow `fsync` on its disk) makes every write slow, and with
 it everything above. Too many requests are throttled with `429`, by the API
 server's priority and fairness, or delayed by the client's own rate limiter.
+
+## Change one thing
+
+In the demo, set `compact = 1`. The informer ends with the same cache, but has
+made two full lists instead of one: the changes it missed are gone, so it reads
+everything again. With many large objects and many clients, that is a load spike
+on the API server.

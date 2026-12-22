@@ -37,4 +37,10 @@ that runs as PID 1 and starts helpers must also reap them.
 Note that `EAGAIN` from `fork` reads like a transient error. It will not pass
 until something exits.
 
+## Change one thing
+
+Raise `pids.max` to 40. The failure moves to fork number 40, one short of the
+limit as before, because the parent counts too. A higher limit delays a leak and
+does not stop it.
+
 <link rel="stylesheet" href="demo/vendor/@xterm/xterm/xterm.css">

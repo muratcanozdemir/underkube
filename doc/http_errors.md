@@ -48,3 +48,11 @@ server.server_close()
 During a [rollout](rollouts.md), short bursts of 502 usually mean Pods that
 exit before the proxy has stopped sending to them. See
 [termination](signals.md).
+
+## Change one thing
+
+In the example, give the client a shorter timeout than the proxy:
+`timeout=0.1` in `HTTPConnection`, against the proxy's 0.2. With the silent
+backend the client gets no status at all, only its own timeout, and the proxy's
+504 goes to nobody. A gateway's codes are seen only by clients that wait longer
+than it does.

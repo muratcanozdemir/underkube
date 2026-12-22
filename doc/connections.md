@@ -51,4 +51,10 @@ Policies select Pods, add up, and are about connections, not packets: replies
 to an allowed connection are allowed. An egress policy that forgets UDP and TCP
 port 53 to the DNS Pods breaks every name lookup.
 
+## Change one thing
+
+In the experiment, start the server with `--bind 127.0.0.1`. Port 8080, which
+connected, is now refused at once, though the process is running and `ss` shows
+it listening: the client's packets arrive on an address that nothing listens on.
+
 <link rel="stylesheet" href="demo/vendor/@xterm/xterm/xterm.css">

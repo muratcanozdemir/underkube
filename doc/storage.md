@@ -58,3 +58,10 @@ incomplete writes.
 Look for `D` state, `/proc/<pid>/stack`, and `server not responding` in the
 kernel log. This experiment needs an NFS server, so the book has no
 reproduction of it.
+
+## Change one thing
+
+In the example, remove the `fsync` of the directory. It still passes, and it
+would pass however often you ran it: the difference shows only if the machine
+loses power before the directory reaches the disk. Durability cannot be tested
+by reading back what you wrote.

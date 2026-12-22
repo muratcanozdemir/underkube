@@ -60,4 +60,10 @@ nstat -az TcpExtListenDrops TcpRetransSegs
 `Too many open files` is a different limit: descriptors per process
 (`/proc/<pid>/limits`). A socket leak reaches it first.
 
+## Change one thing
+
+In the experiment, give the slow listener `backlog=0`. One connection is
+established and the rest time out, again one more than asked. The server's code
+never ran for any of them.
+
 <link rel="stylesheet" href="demo/vendor/@xterm/xterm/xterm.css">

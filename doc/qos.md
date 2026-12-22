@@ -42,3 +42,10 @@ The Burstable and Guaranteed Pods request the same 250m and get the same
   `Guaranteed` Pods with whole CPUs; that is a separate setting.)
 - `cpu.weight` is computed from the request by the runtime, and the formula has
   changed between runtime versions. Read the file rather than computing it.
+
+## Change one thing
+
+Take the memory limit away from the `guaranteed` Pod, keeping its request and
+its CPU limit. It becomes `Burstable`: `memory.max` reads `max`, and
+`oom_score_adj` rises from -997 to near the top of the range. One missing line
+changes which process the kernel prefers to kill.

@@ -71,3 +71,9 @@ print("recovered" if useful[-1] >= arrivals else "still down")
 - Bounded queues that refuse early.
 - Circuit breakers, which stop calling what keeps failing.
 - Probes that do not turn overload into restarts.
+
+## Change one thing
+
+In the demo, lower `arrivals` to 3 and leave two retries. Even tripled, the
+load is 9 a second, under the capacity of 10, so the queue drains and the service
+recovers. Retries are dangerous in proportion to how little room is left.

@@ -73,3 +73,9 @@ move running Pods; they move only when something evicts or replaces them.
 
 Requests far above real use waste machines; requests far below it put the Pods
 first in line for [eviction](eviction.md).
+
+## Change one thing
+
+In the demo, set `priority = 1`. The third Pod is now bound, and `a` is evicted
+to make room. `b` stays: removing `a` alone is enough. The scheduler made that
+choice from requests, without knowing which of the two was doing anything.

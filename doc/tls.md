@@ -40,4 +40,11 @@ openssl s_client -connect host:443 -servername host </dev/null | openssl x509 -n
 `curl -k` proves only that the trouble is in verification. It does not say which
 of the three.
 
+## Change one thing
+
+Sign the certificate without `-extfile san`, so that it has no Subject
+Alternative Names. OpenSSL then falls back to the common name: `web` verifies and
+`web.default.svc` is a mismatch. Do not rely on the fallback: Go and browsers
+ignore the common name.
+
 <link rel="stylesheet" href="demo/vendor/@xterm/xterm/xterm.css">

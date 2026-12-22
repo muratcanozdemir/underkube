@@ -40,4 +40,10 @@ veth (`ip link`, is it up, is it in the bridge); the node's routes to the other
 node's Pod range; the firewall in between (an overlay is UDP, and is often what
 is blocked). `tcpdump` on each interface says where packets stop.
 
+## Change one thing
+
+Instead of pulling `b`'s link down, delete its default route:
+`ip -n b route del default`. The pings still get through, because `a` and `b`
+are on the same subnet. The gateway is needed only to leave the node's range.
+
 <link rel="stylesheet" href="demo/vendor/@xterm/xterm/xterm.css">
