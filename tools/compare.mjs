@@ -1,0 +1,69 @@
+// Compares what an experiment printed with its saved output. Only what differs
+// from one run to the next is blanked, experiment by experiment; every other
+// line, and every other number, must appear as many times as it was recorded.
+// Order is not compared: processes that run together print in any order.
+
+const everywhere = [
+  [/\s+/g, " "],
+  [/^ | $/g, ""],
+  // Seconds are compared to the nearest whole one.
+  [/after (\d+\.\d+) s\b/g, (_, s) => `after ${Math.round(s)} s`],
+];
+
+const conntrack = [[/^tcp 6 \d+/, "tcp 6 T"], [/\b([sd]port)=\d{4,}\b(?<!=8080)/g, "$1=P"]];
+const namespaces = [[/:\[\d+\]/g, ":[N]"]];
+
+const rules = {
+  "lab/cpu": [
+    [/[\d.]+ CPU-seconds in/, "N CPU-seconds in"], [/pause \d+ ms/, "pause N ms"],
+    [/^(usage_usec|nr_periods|nr_throttled|throttled_usec) \d+$/, "$1 N"], [/^([ab]): [\d.]+/, "$1: N"],
+  ],
+  "lab/memory": [
+    [/charged: \d+ MiB/, "charged: N MiB"], [/^(max|file) \d+$/, "$1 N"],
+    [/^(memory\.current:|the file is still there:) \d+/, "$1 N"],
+  ],
+  "lab/namespaces": [...namespaces, [/^(hostname outside is still:) .*/, "$1 H"]],
+  // How many retries fit into three seconds depends on the kernel.
+  "lab/netpolicy": [[/packets \d+ bytes \d+/, "packets N bytes N"]],
+  "lab/pod_network": [[/fe80::[0-9a-f:]+/, "fe80::A"], [/@if\d+/, "@ifN"], [/time \d+ms/, "time Nms"]],
+  "lab/pressure": [[/(avg\d+)=[\d.]+/g, "$1=N"], [/total=\d+/, "total=N"]],
+  // Which of the two backends the first entry names is chance.
+  "lab/services": [...conntrack, [/src=10\.244\.0\.1[12]\b(?= dst=10\.244\.0\.1 )/, "src=BACKEND"]],
+  "lab/tls": [[/-attime \d+/, "-attime T"]],
+  "k8s/api": [[/version: 1 \(\d+\)/, "version: 1 (N)"], [/_[0-9a-f-]{36}/, "_UUID"]],
+  "k8s/configmap": [[/took \d+ s/, "took N s"], [/\.\.\d{4}_[\d_]+\.\d+/g, "..STAMP"]],
+  // Which restart is caught waiting is chance, and the delay grows with it.
+  "k8s/crashloop": [[/^restarts=\d+/, "restarts=N"], [/^back-off [\dms]+ /, "back-off T "]],
+  "k8s/imagepull": [[/ \d+s$/, " AGE"], [/on [\d.]+:53/, "on RESOLVER:53"]],
+  "k8s/pending": [[/\(\d+%\)/g, "(N%)"]],
+  "k8s/pod": [...namespaces, [/^(pause processes:) \d+/, "$1 N"]],
+  "k8s/security": [[/[A-Z][a-z]{2} +\d+ \d\d:\d\d/, "DATE"], [/^0 [1-9]\d* 65536$/, "0 UID 65536"]],
+  "k8s/services": [
+    [/10\.96\.\d+\.\d+/, "CLUSTERIP"], [/10\.244\.0\.\d+/, "POD"], [/KUBE-(SEP|SVC)-[A-Z0-9]+/g, "KUBE-$1-H"],
+    // Either Pod can be the one that was made unready.
+    [/^POD ready=(true|false)$/, "POD ready=R"],
+  ],
+  "k8s/termination": [[/took \d+ s/, "took N s"]],
+};
+
+// How a shell words a death differs between shells, and some counters are only
+// in newer kernels.
+const optional = /^(Terminated|Killed|Segmentation fault.*|(oom_group_kill|sock_throttled) \d+)$/;
+
+function lines(name, text) {
+  const counts = new Map();
+  for (let line of text.split("\n")) {
+    for (const [pattern, replacement] of [...everywhere, ...(rules[name] || [])])
+      line = line.replace(pattern, replacement);
+    if (line && !optional.test(line)) counts.set(line, (counts.get(line) || 0) + 1);
+  }
+  return counts;
+}
+
+/** What is in one output and not in the other, for the experiment `lab/NAME` or
+ * `k8s/NAME`. Both lists are empty when they agree. */
+export function compare(name, recorded, got) {
+  const a = lines(name, recorded), b = lines(name, got);
+  const excess = (from, other) => [...from].flatMap(([line, n]) => Array(Math.max(0, n - (other.get(line) || 0))).fill(line));
+  return { missing: excess(a, b), extra: excess(b, a) };
+}
