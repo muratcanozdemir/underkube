@@ -1,0 +1,9 @@
+$ openssl verify -CAfile ca.crt -verify_hostname web.default.svc
+web.crt: OK
+$ openssl verify -CAfile ca.crt -verify_hostname web
+error 62 at 0 depth lookup: hostname mismatch
+$ openssl verify -verify_hostname web.default.svc
+error 20 at 0 depth lookup: unable to get local issuer certificate
+$ openssl verify -CAfile ca.crt -attime 1798100178
+error 10 at 1 depth lookup: certificate has expired
+error 10 at 0 depth lookup: certificate has expired

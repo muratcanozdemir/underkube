@@ -1,0 +1,29 @@
+== allocate 1 MiB at a time under a 64 MiB limit ==
+holding 20 MiB
+holding 40 MiB
+holding 60 MiB
+Killed
+exit status 137
+low 0
+high 0
+max 37
+oom 1
+oom_kill 1
+oom_group_kill 0
+sock_throttled 0
+
+== virtual memory is not charged: map 1 GiB and touch none of it ==
+mapped 1 GiB; charged: 3 MiB
+
+== page cache is charged, but given back under pressure ==
+wrote 200 MiB under a 64 MiB limit, status 0
+memory.current: 62 MiB
+anon 0
+file 63483904
+oom_kill 0
+
+== a tmpfs file is memory too, and cannot be given back ==
+status 137
+Killed
+oom_kill 1
+the file is still there: 63 MiB, still charged

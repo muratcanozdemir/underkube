@@ -1,0 +1,16 @@
+== inside pod a ==
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eth0@if4         UP             10.244.0.2/24 fe80::705b:97ff:fe79:51bb/64 
+default via 10.244.0.1 dev eth0 
+10.244.0.0/24 dev eth0 proto kernel scope link src 10.244.0.2 
+
+== on the node: one end of each veth pair, plugged into the bridge ==
+v-a@if2 UP
+v-b@if2 UP
+
+== a to b ==
+--- 10.244.0.3 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1028ms
+
+== pull the node end of b down ==
+2 packets transmitted, 0 received, 100% packet loss, time 1018ms

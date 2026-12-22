@@ -1,0 +1,20 @@
+== namespaces of this shell ==
+cgroup cgroup:[4026533566]
+ipc ipc:[4026533560]
+mnt mnt:[4026533557]
+net net:[4026533568]
+pid pid:[4026533565]
+uts uts:[4026533558]
+
+== a new set: own PID 1, own hostname, only a loopback that is down ==
+hostname: inside
+    PID COMMAND
+      1 sh
+      4 ps
+lo               DOWN           00:00:00:00:00:00 <LOOPBACK> 
+hostname outside is still: caaef9fbec53
+
+== what a Pod is: two processes, one network namespace, two filesystems ==
+sidecar sees files: []
+sidecar over localhost: web
+from outside the namespace: connection refused

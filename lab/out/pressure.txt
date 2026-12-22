@@ -1,0 +1,8 @@
+== 1 busy processes on one CPU ==
+cpu.pressure:
+some avg10=0.00 avg60=0.00 avg300=0.00 total=43199
+full avg10=0.00 avg60=0.00 avg300=0.00 total=43199
+== 4 busy processes on one CPU ==
+cpu.pressure:
+some avg10=54.61 avg60=12.36 avg300=2.68 total=8987534
+full avg10=0.00 avg60=0.00 avg300=0.00 total=48565

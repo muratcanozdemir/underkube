@@ -1,0 +1,13 @@
+== the peer closes, and we do not ==
+{'CLOSE-WAIT': 5, 'FIN-WAIT-2': 5}
+...and no amount of waiting helps:
+{'CLOSE-WAIT': 5, 'FIN-WAIT-2': 5}
+after close(): {'TIME-WAIT': 5}
+
+== a full accept queue ==
+connection 1: established, though nobody has called accept()
+connection 2: established, though nobody has called accept()
+connection 3: established, though nobody has called accept()
+connection 4: timed out
+connection 5: timed out
+TcpExtListenDrops: 4

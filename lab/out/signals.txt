@@ -1,0 +1,17 @@
+== a shell reports death by signal N as 128+N ==
+Terminated
+SIGTERM -> 143
+SIGKILL -> 137
+Killed
+SIGINT -> 130
+SIGSEGV -> 139
+Segmentation fault (core dumped)
+a plain exit(137) -> 137  (nobody was killed)
+
+== PID 1 of a PID namespace ignores signals it has no handler for ==
+after SIGTERM: still alive
+after SIGKILL: gone
+
+== the same program with a handler stops at once ==
+got SIGTERM, finishing up
+status 0
