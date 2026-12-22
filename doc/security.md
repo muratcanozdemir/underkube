@@ -63,6 +63,12 @@ Note the default: root, a set of capabilities, and no seccomp filter
 (`Seccomp: 0`). `RuntimeDefault` has to be asked for, unless the kubelet is
 configured to apply it.
 
+`hostUsers: false` gives the Pod a user namespace. It is still root inside, with
+the same bits in `CapEff`, but uid 0 there is some high, unused uid on the node,
+and the capabilities count only over what the namespace owns. The map is three
+numbers: the first uid inside, the uid outside that it stands for, and how many
+follow. The kubelet picks the range, so yours differs.
+
 `fsGroup` is plain Unix permissions: the volume's group is set, and the setgid
 bit makes new files inherit it. On a large volume, changing ownership of every
 file can delay the Pod's start.

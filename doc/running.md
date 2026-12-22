@@ -27,7 +27,9 @@ deletes what is in the `underkube` namespace before and after each experiment,
 and the DNS one edits and then restores the CoreDNS configuration.
 
 `make cluster` also removes the DNS search domains that the node copies from
-your machine, so that they do not turn up in Pods, or in saved output. Look
+your machine, so that they do not turn up in Pods, or in saved output. It also
+mounts a second `sysfs` in the node, without which `kind` cannot start a Pod
+with a user namespace. Look
 over `lab/out` and `k8s/out` before you publish them.
 
 ## In the browser
