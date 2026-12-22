@@ -43,7 +43,7 @@ jobs:
       - name: Click through the demos in a browser
         run: |
           npm install --prefix "$RUNNER_TEMP/e2e" --no-audit --no-fund playwright-core@1.66.1
-          python -I -m http.server 8765 --bind 127.0.0.1 --directory book >/dev/null 2>&1 &
+          python -I tools/serve.py 8765 &
           sleep 2
           PLAYWRIGHT="$RUNNER_TEMP/e2e/node_modules/playwright-core" node tools/demo_test.mjs http://127.0.0.1:8765
       - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
