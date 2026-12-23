@@ -47,6 +47,13 @@ NODES = {
                     "`kubectl rollout undo`", "cold_start", "errors fewer_endpoints apiserver_down"),
     "cert_expiry": ("Expired certificate", "`openssl x509 -noout -enddate`",
                     "renew it, and check that the server reloaded it", None, "errors controllers_stop"),
+    "account_refused": ("A service account is refused",
+                        "`401` or `403` naming a `system:serviceaccount:`, or `Permission denied` to a daemon's own user",
+                        "restore its binding or file permissions; make the client reread a rotated token", None,
+                        "errors controllers_stop"),
+    "wrong_key": ("Your API key is wrong", "`401` or `403` from a service that neither Kubernetes nor the host runs",
+                  "check the key or password that is actually sent, and its expiry; a Secret in an environment "
+                  "variable is read only when the container starts", None, "errors"),
     "mtu_mismatch": ("MTU mismatch", "small requests work, large ones hang",
                      "set one MTU along the path", None, "timeouts"),
     "traffic_spike": ("Traffic spike", "the request rate at the front door",
@@ -120,6 +127,7 @@ TAGS = {
         "connect": "Connections are refused or reset",
         "errors": "Errors or 5xx responses",
         "tls": "Certificate errors",
+        "denied": "401, 403 or Permission denied",
     },
     "Control plane": {
         "api": "kubectl or the API fails",
@@ -171,6 +179,8 @@ SIGNS = {node: tags.split() for node, tags in {
     "node_loss": "node_down unready new",
     "bad_rollout": "errors deploy unready",
     "cert_expiry": "tls errors",
+    "account_refused": "denied stuck",
+    "wrong_key": "denied errors",
     "mtu_mismatch": "large timeout",
     "traffic_spike": "traffic slow cpu_high",
     "no_capacity": "pending unready",
@@ -261,7 +271,7 @@ CHAPTERS = {
     "mtu.md": "mtu_mismatch", "retries.md": "slow_dependency timeouts retries overload traffic_spike pool_empty",
     "connections.md": "connect_fail", "http_errors.md": "errors", "restarts.md": "restart cold_start",
     "eviction.md": "node_mem_pressure node_disk_pressure eviction", "scheduling.md": "reschedule no_capacity",
-    "watches.md": "apiserver_down", "reconciliation.md": "controllers_stop", "pressure.md": "slow",
+    "watches.md": "apiserver_down", "api_requests.md": "account_refused wrong_key", "reconciliation.md": "controllers_stop", "pressure.md": "slow",
     "runqueue.md": "", "qos.md": "",
 }
 CHAPTER = {node: page for page, nodes in CHAPTERS.items() for node in nodes.split()}
