@@ -1,0 +1,22 @@
+== alone on a CPU ==
+0.5 CPU-seconds of work took 0.5 s
+waited for a CPU: 0 ms in all, 0 ms at the longest
+waits under 1 ms: 6
+waits of 1 to 20 ms: 0
+waits over 20 ms: 0
+
+== with three busy neighbours on the same CPU ==
+0.5 CPU-seconds of work took 1.0 s
+waited for a CPU: 503 ms in all, 4 ms at the longest
+waits under 1 ms: 4
+waits of 1 to 20 ms: 172
+waits over 20 ms: 0
+
+== alone again, under a limit of 200m ==
+0.5 CPU-seconds of work took 2.5 s
+waited for a CPU: 1980 ms in all, 80 ms at the longest
+waits under 1 ms: 8
+waits of 1 to 20 ms: 0
+waits over 20 ms: 25
+nr_periods 26
+nr_throttled 25

@@ -32,4 +32,6 @@
 | Stuck `Terminating` | finalizers, kubelet, `D` state | [Deletion](deletion.md) |
 | Firewall rule counts nothing, packets still flow | programs on the veth | [eBPF network](ebpf.md) |
 | Service works, no rules or conntrack entry | the plugin's maps | [Services in eBPF](ebpf_services.md) |
+| Slow, far more than the CPU used | run-queue latency | [Waiting for a CPU](runqueue.md) |
+| Calls sometimes take 1 s or 3 s, datagrams vanish | retransmissions, drop reasons | [Lost packets](packet_loss.md) |
 | Down after the cause is fixed | retries, queues | [Cascades](retries.md) |

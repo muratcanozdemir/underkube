@@ -1,0 +1,9 @@
+0.5 CPU-seconds of work took 2.5 s
+== seen from the node ==
+waited for a CPU: 1973 ms in all, 78 ms at the longest
+waits under 1 ms: 16
+waits of 1 to 20 ms: 25
+waits over 20 ms: 25
+== seen from the cgroup ==
+nr_periods 30
+nr_throttled 25

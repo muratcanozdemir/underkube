@@ -7,7 +7,7 @@
    `tools/compare.mjs`, or the checks will fail.
    An eBPF program goes in `lab/bpf/NAME.bpf.c`; `make image` and `make vm`
    compile it. No `vmlinux.h`, CO-RE or `fentry`: the browser's kernel has no
-   BTF.
+   BTF. Read a tracepoint's offsets from its format, as `lab/bpf/load.py` does.
 2. **A model**, where the mechanism is not the kernel's, goes in `src/`, with
    tests in `tests/`.
 3. **The page** goes in `doc/NAME.md`, with an entry in `doc/SUMMARY.md` and a

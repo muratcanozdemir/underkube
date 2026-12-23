@@ -38,7 +38,11 @@ over `lab/out` and `k8s/out` before you publish them.
 
 Their programs are in `lab/bpf`. `make image` compiles them with clang in a
 stage of its own, so you need no compiler. They have run on Linux 6.1 and 7.0;
-an older kernel may lack a helper.
+an older kernel may lack a drop reason or a helper.
+
+A tracepoint program sees the whole machine, not one container. The experiments
+keep to their own threads, addresses or cgroup, but a privileged container that
+loads eBPF is looking at your kernel: one more reason to use a virtual machine.
 
 ## In the browser
 
@@ -46,7 +50,7 @@ The pages with a Linux experiment have a button that runs it in your browser, in
 a 32-bit PC emulated by [v86](https://github.com/copy/v86), running Debian with
 Linux 6.1. The scripts are the same. The numbers are not: the machine is many
 times slower than yours and has one CPU, so timings and the
-CPU experiment's figures differ most. The cluster experiments
+figures of the CPU and run-queue experiments differ most. The cluster experiments
 cannot run this way.
 
 In the terminal, `lab` lists the experiments and `lab NAME` runs one in

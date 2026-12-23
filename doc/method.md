@@ -21,6 +21,7 @@
 | What is its network doing? | `ss -tanp`, `ip route`, `nstat`, inside its network namespace |
 | What did the node translate? | `conntrack -L`, `nft list ruleset` or `iptables-save` |
 | Is a program in the way? | `bpftool net show`, `bpftool cgroup tree`, `bpftool map dump` |
+| Why was a packet dropped? | the [`skb:kfree_skb`](packet_loss.md) tracepoint |
 | What is on its disk? | `df -h`, `df -i`, `findmnt` |
 
 Two habits save the most time. Read the *previous* container's state, because
