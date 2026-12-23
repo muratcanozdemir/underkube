@@ -38,6 +38,7 @@ limits.
 | [Resources](memory.md) | cgroups, CPU scheduling, memory accounting | requests, limits, OOMKilled, eviction |
 | [Filesystems](overlayfs.md) | mounts, OverlayFS, inodes, quotas | images, volumes, ConfigMaps |
 | [Networking](pod_network.md) | veth, routing, NAT, conntrack, DNS, TCP | CNI, Services, NetworkPolicy, CoreDNS |
+| [eBPF](ebpf.md) | tc, maps | CNI plugins, kube-proxy replacements |
 | [Control](reconciliation.md) | feedback loops, versions, watches, leases | controllers, API server, etcd |
 | [Placement](scheduling.md) | resource accounting, constraints | the scheduler |
 | [Failure](retries.md) | timeouts, retries, queues | probes, cascades |

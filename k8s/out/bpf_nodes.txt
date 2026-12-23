@@ -1,0 +1,13 @@
+a is 10.244.0.8 on one node, b is 10.244.1.5 on the other
+== routed by the nodes ==
+3 packets transmitted, 3 received
+node one's route to b goes to node two's address
+
+== forbid it on node one ==
+3 packets transmitted, 0 received
+
+== programs on both nodes ==
+3 packets transmitted, 3 received
+-- node one's map --
+10.244.0.8 dev veth70b947ad: 3 packets
+10.244.1.5 dev eth0 via 172.18.0.3: 3 packets

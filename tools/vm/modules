@@ -1,4 +1,5 @@
 ata_piix ata_generic sd_mod ext4
 overlay veth dummy bridge br_netfilter
 nf_tables nft_chain_nat nft_nat nft_numgen nft_ct nft_masq nft_reject_inet nft_reject_ipv4
+sch_ingress cls_bpf
 nf_conntrack nf_conntrack_netlink inet_diag tcp_diag

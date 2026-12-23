@@ -1,0 +1,26 @@
+== one program on the client's veth, in both directions, and a map ==
+10.96.0.10:80 -> 10.244.0.11:8080, 10.244.0.12:8080
+connections tracked: 0
+
+== four connections to the address ==
+web1 saw 10.244.0.2
+web2 saw 10.244.0.2
+web1 saw 10.244.0.2
+web2 saw 10.244.0.2
+
+== what the node knows about it ==
+conntrack entries for 10.96.0.10: 0
+nftables rules: 0
+connections tracked: 4
+
+== web2 dies, but the map still names it ==
+web1 saw 10.244.0.2
+[Errno 111] Connection refused
+web1 saw 10.244.0.2
+[Errno 111] Connection refused
+
+== what a controller would do: update the map ==
+web1 saw 10.244.0.2
+web1 saw 10.244.0.2
+web1 saw 10.244.0.2
+web1 saw 10.244.0.2

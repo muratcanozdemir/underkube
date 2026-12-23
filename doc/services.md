@@ -35,7 +35,7 @@ problem. It is why a Kubernetes node requires
 ## In Kubernetes
 
 `kube-proxy` writes such rules (with nftables or iptables), and some network
-plugins do the same job with eBPF. It writes them from EndpointSlices, which
+plugins do the same job [with eBPF](ebpf_services.md). It writes them from EndpointSlices, which
 list only the Pods whose [readiness](rollouts.md) probe passes. That answers
 the dead-backend case above: the rule is changed by a controller, after a
 delay, not by the death itself.
