@@ -64,13 +64,15 @@ class BookTest(unittest.TestCase):
                     if fragment:
                         self.assertIn(fragment, anchors(all_pages[page or name]))
 
-    def test_every_chapter_ends_on_a_change(self):
+    def test_every_chapter_says_how_to_diagnose_and_ends_on_a_change(self):
         front = {"SUMMARY.md", "introduction.md", "method.md", "running.md", "symptoms.md",
                  "principles.md", "licenses.md"}
         for name, text in pages().items():
             if name not in front:
                 with self.subTest(page=name):
                     self.assertIn("\n## Change one thing\n", text)
+                    if name != "runbook.md":    # all of it is diagnosis
+                        self.assertIn("\n## Diagnosing\n", text)
 
     def test_summary_lists_every_page(self):
         listed = set(re.findall(r"\]\(([^)]+\.md)\)", (DOCS / "SUMMARY.md").read_text()))

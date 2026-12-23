@@ -47,6 +47,20 @@ and the broken version replaces everything.
 A rollout that misses its progress deadline is only *reported* as failed.
 Nothing rolls it back; `kubectl rollout undo` does.
 
+## Diagnosing
+
+```sh
+kubectl rollout status deploy/$NAME --timeout=5s
+kubectl get rs --sort-by=.metadata.creationTimestamp      # old and new: how many are ready?
+kubectl get events --field-selector reason=Unhealthy      # which probe, and what it got
+kubectl get deploy $NAME -o jsonpath='{range .status.conditions[*]}{.type}={.status} {.reason}{"\n"}{end}'
+```
+
+A new ReplicaSet that stays at no ready Pods is the new version's fault: read
+those Pods' logs and probe messages. `ProgressDeadlineExceeded` reports that the
+rollout has stopped, not why. For restarts under load, look for a `Killing`
+event naming the liveness probe, then at [throttling](cpu.md).
+
 ## Change one thing
 
 Set `maxUnavailable` to 0. With a broken version, one new Pod is made and never

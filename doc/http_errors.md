@@ -49,6 +49,23 @@ During a [rollout](rollouts.md), short bursts of 502 usually mean Pods that
 exit before the proxy has stopped sending to them. See
 [termination](signals.md).
 
+## Diagnosing
+
+1. Read the proxy's log. It says which of the three it met; the application's
+   log may have nothing.
+2. Ask the backend directly, then through the proxy, and compare:
+   `curl -s -o /dev/null -w '%{http_code} %{time_total}\n' $URL`.
+3. In a cluster, are there ready endpoints?
+
+```sh
+kubectl get endpointslices -l kubernetes.io/service-name=$SVC \
+  -o jsonpath='{range .items[*].endpoints[*]}{.addresses[0]} ready={.conditions.ready}{"\n"}{end}'
+```
+
+4. For a 504, write down the timeout of the client, of each proxy and of the
+   backend. A time in the log that is nearly always the same number is one of
+   them.
+
 ## Change one thing
 
 In the example, give the client a shorter timeout than the proxy:
