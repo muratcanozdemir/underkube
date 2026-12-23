@@ -21,9 +21,11 @@ print("mapped 1 GiB; charged:", int(open("/sys/fs/cgroup/app/memory.current").re
 
 echo
 echo '== page cache is charged, but given back under pressure =='
+# Each block is written through to the disk. Pages still waiting to be written
+# cannot be dropped, and on some kernels a fast writer is killed because of them.
 mkdir $CG/cache
 echo 64M >$CG/cache/memory.max
-in_cgroup cache sh -c 'dd if=/dev/zero of=/var/tmp/big bs=1M count=200 conv=fsync status=none'
+in_cgroup cache sh -c 'dd if=/dev/zero of=/var/tmp/big bs=1M count=200 oflag=dsync status=none'
 echo "wrote 200 MiB under a 64 MiB limit, status $?"
 echo "memory.current: $(($(cat $CG/cache/memory.current) >> 20)) MiB"
 grep -E '^(anon|file) ' $CG/cache/memory.stat
