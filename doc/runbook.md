@@ -45,6 +45,7 @@ and tags are judgement, not incident data.
 <label><input type="checkbox" value="disk"> Disk is full or writes fail</label>
 <label><input type="checkbox" value="fork"> Processes or threads will not start</label>
 <label><input type="checkbox" value="backlog"> A backlog is growing</label>
+<label><input type="checkbox" value="pending"> Pods stay Pending or are not created</label>
 </fieldset>
 <fieldset><legend>History</legend>
 <label><input type="checkbox" value="deploy"> Began with a deploy or a change</label>
@@ -55,18 +56,18 @@ and tags are judgement, not incident data.
 </fieldset>
 <button type="button">Clear</button>
 <div aria-live="polite"></div>
-<script type="application/json">[["cpu-limit-too-low", "CPU limit too low", ["slow", "cpu_low"], false], ["not-enough-cpu-on-the-node", "Not enough CPU on the node", ["slow", "cpu_high"], true], ["stalls-in-memory-reclaim", "Stalls in memory reclaim", ["slow", "cpu_low", "memory"], false], ["slow-disk-or-volume", "Slow disk or volume", ["slow", "cpu_low", "disk"], false], ["slow-dependency", "Slow dependency", ["slow", "timeout", "cpu_low"], false], ["lost-dns-packets", "Lost DNS packets", ["slow", "steps", "timeout"], false], ["lost-packets", "Lost packets", ["slow", "steps"], false], ["lock-or-garbage-collection-pauses", "Lock or garbage collection pauses", ["slow", "cpu_high", "memory"], false], ["memory-leak", "Memory leak", ["memory", "gradual", "oomkilled", "restarts"], false], ["disk-filling-up", "Disk filling up", ["disk", "gradual"], false], ["process-or-thread-leak", "Process or thread leak", ["fork", "gradual"], false], ["file-descriptor-leak", "File descriptor leak", ["connect", "gradual"], false], ["connection-tracking-table-full", "Connection tracking table full", ["connect", "timeout", "traffic"], true], ["out-of-source-ports", "Out of source ports", ["connect", "traffic"], true], ["node-lost", "Node lost", ["node_down", "unready", "new"], false], ["bad-rollout", "Bad rollout", ["errors", "deploy", "unready"], false], ["expired-certificate", "Expired certificate", ["tls", "errors"], false], ["mtu-mismatch", "MTU mismatch", ["large", "timeout"], false], ["traffic-spike", "Traffic spike", ["traffic", "slow", "cpu_high"], false], ["etcd-is-slow-or-has-no-quorum", "etcd is slow or has no quorum", ["api", "slow"], true], ["the-api-server-is-down-or-overloaded", "The API server is down or overloaded", ["api"], true], ["reconciliation-stops", "Reconciliation stops", ["stuck"], true], ["cluster-dns-is-down", "Cluster DNS is down", ["names", "errors"], true], ["requests-are-slow", "Requests are slow", ["slow"], true], ["the-queue-grows", "The queue grows", ["slow", "backlog"], true], ["memory-grows-with-the-backlog", "Memory grows with the backlog", ["memory", "backlog"], true], ["calls-time-out", "Calls time out", ["timeout"], true], ["connections-fail", "Connections fail", ["connect"], true], ["errors", "Errors", ["errors"], true], ["writes-fail", "Writes fail", ["disk", "errors"], true], ["fork-fails", "fork fails", ["fork"], true], ["retries", "Retries", ["amplified", "timeout", "errors"], true], ["overload", "Overload", ["slow", "cpu_high", "persists", "amplified"], true], ["probes-fail", "Probes fail", ["unready"], true], ["containers-restart", "Containers restart", ["restarts"], true], ["cold-starts", "Cold starts", ["new", "slow"], true], ["oom-kill", "OOM kill", ["oomkilled", "restarts"], true], ["fewer-ready-replicas", "Fewer ready replicas", ["unready", "errors"], true], ["node-short-of-memory", "Node short of memory", ["pressure", "memory"], true], ["node-short-of-disk", "Node short of disk", ["pressure", "disk"], true], ["pods-are-evicted", "Pods are evicted", ["evicted"], true], ["pods-move-to-other-nodes", "Pods move to other nodes", ["new", "evicted"], true]]</script>
+<script type="application/json">[["cpu-limit-too-low", "CPU limit too low", ["slow", "cpu_low"], false], ["not-enough-cpu-on-the-node", "Not enough CPU on the node", ["slow", "cpu_high"], true], ["stalls-in-memory-reclaim", "Stalls in memory reclaim", ["slow", "cpu_low", "memory"], false], ["slow-disk-or-volume", "Slow disk or volume", ["slow", "cpu_low", "disk"], false], ["slow-dependency", "Slow dependency", ["slow", "timeout", "cpu_low"], false], ["lost-dns-packets", "Lost DNS packets", ["slow", "steps", "timeout"], false], ["lost-packets", "Lost packets", ["slow", "steps"], false], ["lock-or-garbage-collection-pauses", "Lock or garbage collection pauses", ["slow", "cpu_high", "memory"], false], ["memory-leak", "Memory leak", ["memory", "gradual", "oomkilled", "restarts"], false], ["disk-filling-up", "Disk filling up", ["disk", "gradual"], false], ["process-or-thread-leak", "Process or thread leak", ["fork", "gradual"], false], ["file-descriptor-leak", "File descriptor leak", ["connect", "gradual"], false], ["connection-tracking-table-full", "Connection tracking table full", ["connect", "timeout", "traffic"], true], ["out-of-source-ports", "Out of source ports", ["connect", "traffic"], true], ["node-lost", "Node lost", ["node_down", "unready", "new"], false], ["bad-rollout", "Bad rollout", ["errors", "deploy", "unready"], false], ["expired-certificate", "Expired certificate", ["tls", "errors"], false], ["mtu-mismatch", "MTU mismatch", ["large", "timeout"], false], ["traffic-spike", "Traffic spike", ["traffic", "slow", "cpu_high"], false], ["no-capacity-quota-or-addresses-left", "No capacity, quota or addresses left", ["pending", "unready"], false], ["etcd-is-slow-or-has-no-quorum", "etcd is slow or has no quorum", ["api", "slow"], true], ["the-api-server-is-down-or-overloaded", "The API server is down or overloaded", ["api"], true], ["reconciliation-stops", "Reconciliation stops", ["stuck"], true], ["cluster-dns-is-down", "Cluster DNS is down", ["names", "errors"], true], ["requests-are-slow", "Requests are slow", ["slow"], true], ["the-queue-grows", "The queue grows", ["slow", "backlog"], true], ["memory-grows-with-the-backlog", "Memory grows with the backlog", ["memory", "backlog"], true], ["connection-pool-empty", "Connection pool empty", ["timeout", "errors", "cpu_low"], true], ["calls-time-out", "Calls time out", ["timeout"], true], ["connections-fail", "Connections fail", ["connect"], true], ["errors", "Errors", ["errors"], true], ["writes-fail", "Writes fail", ["disk", "errors"], true], ["fork-fails", "fork fails", ["fork"], true], ["retries", "Retries", ["amplified", "timeout", "errors"], true], ["overload", "Overload", ["slow", "cpu_high", "persists", "amplified"], true], ["probes-fail", "Probes fail", ["unready"], true], ["containers-restart", "Containers restart", ["restarts"], true], ["cold-starts", "Cold starts", ["new", "slow"], true], ["oom-kill", "OOM kill", ["oomkilled", "restarts"], true], ["fewer-ready-replicas", "Fewer ready replicas", ["unready", "errors"], true], ["node-short-of-memory", "Node short of memory", ["pressure", "memory"], true], ["node-short-of-disk", "Node short of disk", ["pressure", "disk"], true], ["pods-are-evicted", "Pods are evicted", ["evicted"], true], ["pods-move-to-other-nodes", "Pods move to other nodes", ["new", "evicted"], true]]</script>
 </div>
 
 Without the picker, start from the nearest symptom:
 
-[Not enough CPU on the node](#not-enough-cpu-on-the-node), [Connection tracking table full](#connection-tracking-table-full), [Out of source ports](#out-of-source-ports), [etcd is slow or has no quorum](#etcd-is-slow-or-has-no-quorum), [The API server is down or overloaded](#the-api-server-is-down-or-overloaded), [Reconciliation stops](#reconciliation-stops), [Cluster DNS is down](#cluster-dns-is-down), [Requests are slow](#requests-are-slow), [The queue grows](#the-queue-grows), [Memory grows with the backlog](#memory-grows-with-the-backlog), [Calls time out](#calls-time-out), [Connections fail](#connections-fail), [Errors](#errors), [Writes fail](#writes-fail), [fork fails](#fork-fails), [Retries](#retries), [Overload](#overload), [Probes fail](#probes-fail), [Containers restart](#containers-restart), [Cold starts](#cold-starts), [OOM kill](#oom-kill), [Fewer ready replicas](#fewer-ready-replicas), [Node short of memory](#node-short-of-memory), [Node short of disk](#node-short-of-disk), [Pods are evicted](#pods-are-evicted), [Pods move to other nodes](#pods-move-to-other-nodes).
+[Not enough CPU on the node](#not-enough-cpu-on-the-node), [Connection tracking table full](#connection-tracking-table-full), [Out of source ports](#out-of-source-ports), [etcd is slow or has no quorum](#etcd-is-slow-or-has-no-quorum), [The API server is down or overloaded](#the-api-server-is-down-or-overloaded), [Reconciliation stops](#reconciliation-stops), [Cluster DNS is down](#cluster-dns-is-down), [Requests are slow](#requests-are-slow), [The queue grows](#the-queue-grows), [Memory grows with the backlog](#memory-grows-with-the-backlog), [Connection pool empty](#connection-pool-empty), [Calls time out](#calls-time-out), [Connections fail](#connections-fail), [Errors](#errors), [Writes fail](#writes-fail), [fork fails](#fork-fails), [Retries](#retries), [Overload](#overload), [Probes fail](#probes-fail), [Containers restart](#containers-restart), [Cold starts](#cold-starts), [OOM kill](#oom-kill), [Fewer ready replicas](#fewer-ready-replicas), [Node short of memory](#node-short-of-memory), [Node short of disk](#node-short-of-disk), [Pods are evicted](#pods-are-evicted), [Pods move to other nodes](#pods-move-to-other-nodes).
 
 ## Before you fix anything
 
 A chain that has closed into a loop holds itself up. Cut the loop first, then
-remove the cause. The graph has 90 loops, and cutting at
-3 places breaks all of them:
+remove the cause. The graph as drawn has 113 loops, and cutting at
+3 places breaks all of them; a real system may have others:
 [Cold starts](#cold-starts), [Pods are evicted](#pods-are-evicted), [Overload](#overload).
 
 ## CPU limit too low
@@ -293,6 +294,18 @@ remove the cause. The graph has 90 loops, and cutting at
 
 **The mechanism:** [the chapter](retries.md).
 
+## No capacity, quota or addresses left
+
+**Confirm:** a Pod stays `Pending` or is never created, and the events say why.
+
+**You have reached a root cause.**
+
+**Cut here:** raise the quota, add or free capacity, or widen the address range.
+
+**Without Kubernetes:** there is no scheduler or quota object. A new process fails to start, or gets no address.
+
+**The mechanism:** [the chapter](scheduling.md).
+
 ## etcd is slow or has no quorum
 
 **Confirm:** `etcdctl endpoint status`; leader changes in its log.
@@ -422,6 +435,16 @@ remove the cause. The graph has 90 loops, and cutting at
    ```
 
    - the API server went down before lookups failed: [The API server is down or overloaded](#the-api-server-is-down-or-overloaded)
+2. Run:
+
+   ```sh
+   # Linux
+   systemctl show -p NRestarts -p ActiveEnterTimestamp $RESOLVER
+   # Kubernetes
+   kubectl -n kube-system get pods -l k8s-app=kube-dns
+   ```
+
+   - the resolver's restart count is rising: [Containers restart](#containers-restart)
 
 **Cut here:** keep CoreDNS off the control plane nodes, with memory to spare.
 
@@ -520,6 +543,14 @@ remove the cause. The graph has 90 loops, and cutting at
    ```
 
    - the total is far above its usual value: [Requests are slow](#requests-are-slow)
+2. Run:
+
+   ```sh
+   # Kubernetes only
+   kubectl get events -n $NS --field-selector type=Warning
+   ```
+
+   - `FailedScheduling`, `exceeded quota`, or a sandbox that gets no IP address: [No capacity, quota or addresses left](#no-capacity-quota-or-addresses-left)
 
 **Cut here:** bound the queue and refuse when it is full.
 **It can backfire:** watch for [Errors](#errors).
@@ -552,6 +583,33 @@ remove the cause. The graph has 90 loops, and cutting at
 
 *This is on a feedback loop. Removing what started it may not stop it.*
 
+## Connection pool empty
+
+**Confirm:** callers wait for a connection while the count in use sits at the maximum.
+
+**Why is this happening?** Run these in order, and follow the first answer that fits. Causes that can feed themselves come first.
+
+1. Run:
+
+   ```sh
+   # Linux
+   curl -s -o /dev/null -w '%{time_connect} %{time_total}\n' $URL
+   # Kubernetes
+   kubectl exec $POD -- curl -s -o /dev/null -w '%{time_connect} %{time_total}\n' $URL
+   ```
+
+   - with `$URL` on the dependency, most of the total comes after connecting: [Slow dependency](#slow-dependency)
+   - requests slowed before the pool filled, and the dependency alone answers as usual: [Requests are slow](#requests-are-slow)
+2. In your own metrics: requests per second at the front door and at each dependency, against what each can serve.
+   - front door requests rose first: [Traffic spike](#traffic-spike)
+
+**Cut here:** a deadline for getting a connection, and a pool for each kind of caller.
+**It can backfire:** watch for [Errors](#errors).
+
+**The mechanism:** [the chapter](retries.md).
+
+*This is on a feedback loop. Removing what started it may not stop it.*
+
 ## Calls time out
 
 **Confirm:** timeout errors in the callers.
@@ -579,6 +637,16 @@ remove the cause. The graph has 90 loops, and cutting at
 
    - `Recv-Q` on the listening socket stays above 0: [The queue grows](#the-queue-grows)
 3. Run:
+
+   ```sh
+   # Linux
+   ss -Htn state established dport = :$PORT | wc -l
+   # Kubernetes
+   kubectl exec $POD -- ss -Htn state established dport = :$PORT | wc -l
+   ```
+
+   - with `$PORT` the dependency's, the count stays at the pool's maximum: [Connection pool empty](#connection-pool-empty)
+4. Run:
 
    ```sh
    # Linux
@@ -676,12 +744,34 @@ remove the cause. The graph has 90 loops, and cutting at
 4. Run:
 
    ```sh
+   # Linux
+   curl -s -o /dev/null -w '%{time_connect} %{time_total}\n' $URL
+   # Kubernetes
+   kubectl exec $POD -- curl -s -o /dev/null -w '%{time_connect} %{time_total}\n' $URL
+   ```
+
+   - the total is close to the timeout of a proxy or client in front: [Requests are slow](#requests-are-slow)
+5. Run:
+
+   ```sh
+   # Linux
+   ss -Htn state established dport = :$PORT | wc -l
+   # Kubernetes
+   kubectl exec $POD -- ss -Htn state established dport = :$PORT | wc -l
+   ```
+
+   - with `$PORT` the dependency's, the count stays at the pool's maximum: [Connection pool empty](#connection-pool-empty)
+6. Run:
+
+   ```sh
    # Kubernetes only
    kubectl get endpointslices -n $NS -l kubernetes.io/service-name=$SVC
    ```
 
    - fewer ready addresses than replicas: [Fewer ready replicas](#fewer-ready-replicas)
-5. Run:
+7. In your own metrics: requests per second at the front door and at each dependency, against what each can serve.
+   - offered load is above capacity: [Overload](#overload)
+8. Run:
 
    ```sh
    # Kubernetes only
@@ -689,7 +779,7 @@ remove the cause. The graph has 90 loops, and cutting at
    ```
 
    - a new ReplicaSet from just before it began: [Bad rollout](#bad-rollout)
-6. Run:
+9. Run:
 
    ```sh
    # Linux, with or without Kubernetes
@@ -957,6 +1047,14 @@ remove the cause. The graph has 90 loops, and cutting at
    ```
 
    - a new ReplicaSet from just before it began: [Bad rollout](#bad-rollout)
+5. Run:
+
+   ```sh
+   # Kubernetes only
+   kubectl get events -n $NS --field-selector type=Warning
+   ```
+
+   - `FailedScheduling`, `exceeded quota`, or a sandbox that gets no IP address: [No capacity, quota or addresses left](#no-capacity-quota-or-addresses-left)
 
 **Cut here:** add replicas, or shed load until the others return.
 **It can backfire:** watch for [Node short of memory](#node-short-of-memory).

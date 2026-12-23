@@ -36,6 +36,10 @@ COMMANDS = {
     "timing": same(TIMING),
     "listen": same("ss -ltn"),
     "cert": (CERT, CERT),
+    "pool": same("ss -Htn state established dport = :$PORT | wc -l"),
+    "resolver": ("systemctl show -p NRestarts -p ActiveEnterTimestamp $RESOLVER",
+                 "kubectl -n kube-system get pods -l k8s-app=kube-dns"),
+    "events": (None, "kubectl get events -n $NS --field-selector type=Warning"),
     "kernel": (KERNEL, (NODE, KERNEL)),
     "logs": ("journalctl -u $UNIT -n 200", "kubectl logs $POD --tail=200"),
     "previous": ("journalctl -k | grep -i 'killed process'", "kubectl describe pod $POD; kubectl logs $POD --previous"),
@@ -86,6 +90,7 @@ WITHOUT = {
     "apiserver_down": "there is none. Running processes carry on there too, but nothing replaces them.",
     "controllers_stop": "the nearest thing is a supervisor or configuration management that has stopped.",
     "dns_down": "your resolver is down.",
+    "no_capacity": "there is no scheduler or quota object. A new process fails to start, or gets no address.",
 }
 
 # What a cause looks like, from whichever room you come.
@@ -116,6 +121,8 @@ CAUSE = {
     "slow": ("timing", "the total is far above its usual value"),
     "queue_grows": ("listen", "`Recv-Q` on the listening socket stays above 0"),
     "mem_growth": ("memstat", "`anon` climbs with the backlog and falls when it drains"),
+    "pool_empty": ("pool", "with `$PORT` the dependency's, the count stays at the pool's maximum"),
+    "no_capacity": ("events", "`FailedScheduling`, `exceeded quota`, or a sandbox that gets no IP address"),
     "timeouts": ("logs", "`timeout` or `deadline exceeded` on outgoing calls"),
     "connect_fail": ("logs", "`connection refused`, `reset` or `cannot assign requested address`"),
     "errors": ("logs", "5xx or error responses from a dependency"),
@@ -145,6 +152,9 @@ LINK = {
     ("overload", "cpu_contention"): ("cgroup", "`cpu.pressure` rose after the request rate did"),
     ("cert_expiry", "controllers_stop"): ("kubeadm", "a certificate shows `<invalid>` residual time"),
     ("restart", "cold_start"): ("pods", "the slow Pods have just restarted"),
+    ("slow", "errors"): ("timing", "the total is close to the timeout of a proxy or client in front"),
+    ("slow", "pool_empty"): ("timing", "requests slowed before the pool filled, and the dependency alone answers as usual"),
+    ("restart", "dns_down"): ("resolver", "the resolver's restart count is rising"),
     ("apiserver_down", "dns_down"): ("apilog", "the API server went down before lookups failed"),
 }
 
