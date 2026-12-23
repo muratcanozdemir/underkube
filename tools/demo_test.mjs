@@ -45,6 +45,24 @@ for (const file of pages) {
   }
   await page.close();
 }
+// The runbook's picker: ticking a room's own tags puts that room first.
+{
+  const page = await browser.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto(`${base}/runbook.html`);
+  const rooms = JSON.parse(await page.locator("#finder script").textContent());
+  const wrong = [];
+  for (const [id, title, signs, walkable] of rooms) {
+    await page.locator("#finder button").click();
+    for (const tag of signs) await page.locator(`#finder input[value="${tag}"]`).check();
+    const heading = walkable ? "Start here and walk back:" : "Or it may already be this cause:";
+    const first = await page.locator(`#finder p:text-is("${heading}") + ol li a`).first().textContent();
+    if (first !== title || !(await page.locator(`[id="${id}"]`).count())) wrong.push(title);
+  }
+  check(!wrong.length && !errors.length, `runbook: the picker finds all ${rooms.length} rooms ${wrong} ${errors}`);
+  await page.close();
+}
 // The Linux lab: the buttons on two pages, the second button reusing the machine.
 for (const [file, labs] of [["memory", [["memory", "still charged"]]], ["tcp", [["tcp", "TcpExtListenDrops: 4"], ["ports", "to port 8002: 10 connections"]]], ["ebpf", [["bpf_forward", "dev wire via 192.168.50.2: 3 packets"]]]]) {
   const page = await browser.newPage();

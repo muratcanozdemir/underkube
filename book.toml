@@ -6,8 +6,8 @@ language = "en"
 src = "doc"
 
 [output.html]
-additional-js = ["doc/demo/demo.js"]
-additional-css = ["doc/demo/demo.css"]
+additional-js = ["doc/demo/demo.js", "doc/demo/runbook.js"]
+additional-css = ["doc/demo/demo.css", "doc/demo/runbook.css"]
 site-url = "/underkube/"
 git-repository-url = "https://github.com/muratcanozdemir/underkube"
 edit-url-template = "https://github.com/muratcanozdemir/underkube/edit/main/{path}"

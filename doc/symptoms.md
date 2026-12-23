@@ -36,3 +36,4 @@
 | Slow, far more than the CPU used | run-queue latency | [Waiting for a CPU](runqueue.md) |
 | Calls sometimes take 1 s or 3 s, datagrams vanish | retransmissions, drop reasons | [Lost packets](packet_loss.md) |
 | Down after the cause is fixed | retries, queues | [Cascades](retries.md) |
+| Something is wrong, and not clear where it began | tick what you see | [Runbook](runbook.md) |
