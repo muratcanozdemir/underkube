@@ -74,7 +74,7 @@ for (const file of pages) {
   check(reasons.length && reasons.every((text) => text.includes("(matched: errors or 5xx responses)")),
     "runbook: each room says what it matched");
   await page.locator("#finder .follow-up button").first().click();
-  check(await page.locator('#finder input[value="deploy"]').isChecked(), "runbook: the follow-up to \"errors\" ticks a tag");
+  check(await page.locator('#finder input[value="tls"]').isChecked(), "runbook: the follow-up to \"errors\" ticks a tag");
   await page.close();
 }
 // The Linux lab: the buttons on two pages, the second button reusing the machine.

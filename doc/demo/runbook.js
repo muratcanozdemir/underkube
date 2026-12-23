@@ -14,7 +14,8 @@
   // "Slow" and "errors" fit many rooms: ask for what tells them apart.
   const followUps = [{ tag: "slow", ask: "Slow has many causes. Do you also see one of these?",
     answers: ["cpu_high", "cpu_low", "steps"] },
-  { tag: "errors", ask: "How did the errors begin?", answers: ["deploy", "traffic", "gradual"] }];
+  { tag: "errors", ask: "What do the errors say, or when did they begin?",
+    answers: ["tls", "denied", "names", "deploy"] }];
 
   function followUp(seen) {
     return followUps
