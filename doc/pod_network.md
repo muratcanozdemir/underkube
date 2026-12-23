@@ -34,6 +34,12 @@ A node with two Pods and a bridge:
 
 <div class="vm-lab" data-lab="pod_network"></div>
 
+Inside the Pod there is one interface, whose `@if` number is the index of its
+other end on the node, a default route to the bridge and a route to the Pod
+subnet. On the node both other ends belong to `cni0`. Taking one down lost
+every packet while the addresses and routes printed above stayed as they were,
+so a correct `ip route` does not clear the path.
+
 ## Diagnosing
 
 Follow the packet, one hop at a time: the Pod's `ip route`; the node end of the

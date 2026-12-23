@@ -23,6 +23,11 @@ descriptor* are gone. Removing a log that a process still writes frees nothing.
 
 <div class="vm-lab" data-lab="disk_full"></div>
 
+In the first case `df` shows no bytes used and every inode used, so `df -h`
+alone would have cleared the disk of blame. In the second, `du` finds nothing
+while the filesystem still counts the space: the link ending in `(deleted)`
+names the file, and only closing it gave the space back.
+
 ## In Kubernetes
 
 Volumes, logs, images and writable layers often share the node's one

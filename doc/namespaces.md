@@ -39,6 +39,11 @@ once it is connected, that is usually everything.
 
 <div class="vm-lab" data-lab="namespaces"></div>
 
+In the new set the shell is PID 1 and there is only a loopback that is down,
+while the hostname outside has not changed. The last part is the Pod: the
+second process sees none of the first one's files, yet reaches its server on
+`127.0.0.1`, which nothing outside the network namespace can.
+
 ## In Kubernetes
 
 The namespaces have to belong to something that outlives any one container, or
@@ -52,6 +57,11 @@ hold them, and the containers join.
 ```text
 {{#include ../k8s/out/pod.txt}}
 ```
+
+Read the numbers: the two containers have the same `net`, `ipc` and `uts`
+namespaces and different `pid`, `mnt` and `cgroup` ones. That is why
+`localhost` works between them and files and process lists do not. The `pause`
+processes are one for each Pod on the node.
 
 ## Diagnosing
 

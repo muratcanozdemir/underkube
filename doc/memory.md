@@ -33,6 +33,13 @@ Three things are often mistaken:
 
 <div class="vm-lab" data-lab="memory"></div>
 
+Exit status 137 says only `SIGKILL`; `oom_kill` in `memory.events` is what says
+why. `max` counts the times the limit was reached, most of which the group
+survived. Mapping 1 GiB cost next to nothing. The writer of 200 MiB ended with
+its group near the limit and unharmed, because the charge was `file` and not
+`anon`, while the `tmpfs` file was still charged after the process that wrote it
+had been killed.
+
 ## In Kubernetes
 
 The kubelet writes the limit into `memory.max`. The `OOMKilled` reason is the

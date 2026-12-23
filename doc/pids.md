@@ -22,6 +22,10 @@ its parent collects it.
 
 <div class="vm-lab" data-lab="pids"></div>
 
+The error is the one that a short machine would give. `max` in `pids.events` is
+what shows that this cgroup's own limit refused the fork: the parent and its
+children had filled it.
+
 ## In Kubernetes
 
 The limit is the kubelet's `podPidsLimit`, set per node, not a field of the Pod.

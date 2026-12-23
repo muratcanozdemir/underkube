@@ -25,6 +25,12 @@ it divides them in proportion.
 
 <div class="vm-lab" data-lab="cpu"></div>
 
+Under the quota nearly every period was a throttled one (`nr_throttled` against
+`nr_periods`), and the program was stopped for most of a period at a time,
+although nothing else wanted the CPU. The weights did something different: `b`
+got about three times what `a` got, and only while both wanted it. `a` alone had
+the whole CPU. So a pause on an idle machine points at a limit, not a request.
+
 ## The arithmetic
 
 A request needing 50 ms of CPU under a 200m limit takes over 200 ms:

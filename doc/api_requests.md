@@ -28,6 +28,12 @@ mounted into Pods unless `automountServiceAccountToken: false`.
 {{#include ../k8s/out/rbac.txt}}
 ```
 
+The same account gets `no`, then `yes`, with only a binding made in between: a
+Role on its own grants nothing. The `403` names who asked, the verb and the
+resource, which is everything an RBAC rule needs. The second refusal names a
+policy (`PodSecurity "restricted:latest"`) and the fields it wants instead, so
+it comes from admission and no Role would change it.
+
 ## Policies in the API server
 
 Admission rules can be written in CEL, as objects that the API server evaluates
