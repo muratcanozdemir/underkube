@@ -90,6 +90,7 @@ WITHOUT = {
     "apiserver_down": "there is none. Running processes carry on there too, but nothing replaces them.",
     "controllers_stop": "the nearest thing is a supervisor or configuration management that has stopped.",
     "dns_down": "your resolver is down.",
+    "account_refused": "the account is a system user. Compare `id $SERVICE_USER` with `namei -l $FILE`.",
     "no_capacity": "there is no scheduler or quota object. A new process fails to start, or gets no address.",
 }
 
@@ -112,6 +113,8 @@ CAUSE = {
     "node_loss": ("pods", "Pods on one node are `Unknown` or `Terminating`"),
     "bad_rollout": ("replicasets", "a new ReplicaSet from just before it began"),
     "cert_expiry": ("cert", "`notAfter` is in the past"),
+    "account_refused": ("logs", "`401`, `403` or `Permission denied` for the service's own account"),
+    "wrong_key": ("logs", "`401`, `403` or `invalid API key` from somebody else's service"),
     "mtu_mismatch": ("logs", "large transfers time out while small requests succeed"),
     "traffic_spike": ("traffic", "front door requests rose first"),
     "etcd_unhealthy": ("etcdlog", "`took too long`, `slow fdatasync` or repeated leader changes"),

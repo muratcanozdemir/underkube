@@ -23,6 +23,7 @@ and tags are judgement, not incident data.
 <label><input type="checkbox" value="connect"> Connections are refused or reset</label>
 <label><input type="checkbox" value="errors"> Errors or 5xx responses</label>
 <label><input type="checkbox" value="tls"> Certificate errors</label>
+<label><input type="checkbox" value="denied"> 401, 403 or Permission denied</label>
 </fieldset>
 <fieldset><legend>Control plane</legend>
 <label><input type="checkbox" value="api"> kubectl or the API fails</label>
@@ -56,7 +57,7 @@ and tags are judgement, not incident data.
 </fieldset>
 <button type="button">Clear</button>
 <div aria-live="polite"></div>
-<script type="application/json">[["cpu-limit-too-low", "CPU limit too low", ["slow", "cpu_low"], false], ["not-enough-cpu-on-the-node", "Not enough CPU on the node", ["slow", "cpu_high"], true], ["stalls-in-memory-reclaim", "Stalls in memory reclaim", ["slow", "cpu_low", "memory"], false], ["slow-disk-or-volume", "Slow disk or volume", ["slow", "cpu_low", "disk"], false], ["slow-dependency", "Slow dependency", ["slow", "timeout", "cpu_low"], false], ["lost-dns-packets", "Lost DNS packets", ["slow", "steps", "timeout"], false], ["lost-packets", "Lost packets", ["slow", "steps"], false], ["lock-or-garbage-collection-pauses", "Lock or garbage collection pauses", ["slow", "cpu_high", "memory"], false], ["memory-leak", "Memory leak", ["memory", "gradual", "oomkilled", "restarts"], false], ["disk-filling-up", "Disk filling up", ["disk", "gradual"], false], ["process-or-thread-leak", "Process or thread leak", ["fork", "gradual"], false], ["file-descriptor-leak", "File descriptor leak", ["connect", "gradual"], false], ["connection-tracking-table-full", "Connection tracking table full", ["connect", "timeout", "traffic"], true], ["out-of-source-ports", "Out of source ports", ["connect", "traffic"], true], ["node-lost", "Node lost", ["node_down", "unready", "new"], false], ["bad-rollout", "Bad rollout", ["errors", "deploy", "unready"], false], ["expired-certificate", "Expired certificate", ["tls", "errors"], false], ["mtu-mismatch", "MTU mismatch", ["large", "timeout"], false], ["traffic-spike", "Traffic spike", ["traffic", "slow", "cpu_high"], false], ["no-capacity-quota-or-addresses-left", "No capacity, quota or addresses left", ["pending", "unready"], false], ["etcd-is-slow-or-has-no-quorum", "etcd is slow or has no quorum", ["api", "slow"], true], ["the-api-server-is-down-or-overloaded", "The API server is down or overloaded", ["api"], true], ["reconciliation-stops", "Reconciliation stops", ["stuck"], true], ["cluster-dns-is-down", "Cluster DNS is down", ["names", "errors"], true], ["requests-are-slow", "Requests are slow", ["slow"], true], ["the-queue-grows", "The queue grows", ["slow", "backlog"], true], ["memory-grows-with-the-backlog", "Memory grows with the backlog", ["memory", "backlog"], true], ["connection-pool-empty", "Connection pool empty", ["timeout", "errors", "cpu_low"], true], ["calls-time-out", "Calls time out", ["timeout"], true], ["connections-fail", "Connections fail", ["connect"], true], ["errors", "Errors", ["errors"], true], ["writes-fail", "Writes fail", ["disk", "errors"], true], ["fork-fails", "fork fails", ["fork"], true], ["retries", "Retries", ["amplified", "timeout", "errors"], true], ["overload", "Overload", ["slow", "cpu_high", "persists", "amplified"], true], ["probes-fail", "Probes fail", ["unready"], true], ["containers-restart", "Containers restart", ["restarts"], true], ["cold-starts", "Cold starts", ["new", "slow"], true], ["oom-kill", "OOM kill", ["oomkilled", "restarts"], true], ["fewer-ready-replicas", "Fewer ready replicas", ["unready", "errors"], true], ["node-short-of-memory", "Node short of memory", ["pressure", "memory"], true], ["node-short-of-disk", "Node short of disk", ["pressure", "disk"], true], ["pods-are-evicted", "Pods are evicted", ["evicted"], true], ["pods-move-to-other-nodes", "Pods move to other nodes", ["new", "evicted"], true]]</script>
+<script type="application/json">[["cpu-limit-too-low", "CPU limit too low", ["slow", "cpu_low"], false], ["not-enough-cpu-on-the-node", "Not enough CPU on the node", ["slow", "cpu_high"], true], ["stalls-in-memory-reclaim", "Stalls in memory reclaim", ["slow", "cpu_low", "memory"], false], ["slow-disk-or-volume", "Slow disk or volume", ["slow", "cpu_low", "disk"], false], ["slow-dependency", "Slow dependency", ["slow", "timeout", "cpu_low"], false], ["lost-dns-packets", "Lost DNS packets", ["slow", "steps", "timeout"], false], ["lost-packets", "Lost packets", ["slow", "steps"], false], ["lock-or-garbage-collection-pauses", "Lock or garbage collection pauses", ["slow", "cpu_high", "memory"], false], ["memory-leak", "Memory leak", ["memory", "gradual", "oomkilled", "restarts"], false], ["disk-filling-up", "Disk filling up", ["disk", "gradual"], false], ["process-or-thread-leak", "Process or thread leak", ["fork", "gradual"], false], ["file-descriptor-leak", "File descriptor leak", ["connect", "gradual"], false], ["connection-tracking-table-full", "Connection tracking table full", ["connect", "timeout", "traffic"], true], ["out-of-source-ports", "Out of source ports", ["connect", "traffic"], true], ["node-lost", "Node lost", ["node_down", "unready", "new"], false], ["bad-rollout", "Bad rollout", ["errors", "deploy", "unready"], false], ["expired-certificate", "Expired certificate", ["tls", "errors"], false], ["a-service-account-is-refused", "A service account is refused", ["denied", "stuck"], false], ["your-api-key-is-wrong", "Your API key is wrong", ["denied", "errors"], false], ["mtu-mismatch", "MTU mismatch", ["large", "timeout"], false], ["traffic-spike", "Traffic spike", ["traffic", "slow", "cpu_high"], false], ["no-capacity-quota-or-addresses-left", "No capacity, quota or addresses left", ["pending", "unready"], false], ["etcd-is-slow-or-has-no-quorum", "etcd is slow or has no quorum", ["api", "slow"], true], ["the-api-server-is-down-or-overloaded", "The API server is down or overloaded", ["api"], true], ["reconciliation-stops", "Reconciliation stops", ["stuck"], true], ["cluster-dns-is-down", "Cluster DNS is down", ["names", "errors"], true], ["requests-are-slow", "Requests are slow", ["slow"], true], ["the-queue-grows", "The queue grows", ["slow", "backlog"], true], ["memory-grows-with-the-backlog", "Memory grows with the backlog", ["memory", "backlog"], true], ["connection-pool-empty", "Connection pool empty", ["timeout", "errors", "cpu_low"], true], ["calls-time-out", "Calls time out", ["timeout"], true], ["connections-fail", "Connections fail", ["connect"], true], ["errors", "Errors", ["errors"], true], ["writes-fail", "Writes fail", ["disk", "errors"], true], ["fork-fails", "fork fails", ["fork"], true], ["retries", "Retries", ["amplified", "timeout", "errors"], true], ["overload", "Overload", ["slow", "cpu_high", "persists", "amplified"], true], ["probes-fail", "Probes fail", ["unready"], true], ["containers-restart", "Containers restart", ["restarts"], true], ["cold-starts", "Cold starts", ["new", "slow"], true], ["oom-kill", "OOM kill", ["oomkilled", "restarts"], true], ["fewer-ready-replicas", "Fewer ready replicas", ["unready", "errors"], true], ["node-short-of-memory", "Node short of memory", ["pressure", "memory"], true], ["node-short-of-disk", "Node short of disk", ["pressure", "disk"], true], ["pods-are-evicted", "Pods are evicted", ["evicted"], true], ["pods-move-to-other-nodes", "Pods move to other nodes", ["new", "evicted"], true]]</script>
 </div>
 
 Without the picker, start from the nearest symptom:
@@ -273,6 +274,28 @@ remove the cause. The graph as drawn has 113 loops, and cutting at
 
 **The mechanism:** [the chapter](tls.md).
 
+## A service account is refused
+
+**Confirm:** `401` or `403` naming a `system:serviceaccount:`, or `Permission denied` to a daemon's own user.
+
+**You have reached a root cause.**
+
+**Cut here:** restore its binding or file permissions; make the client reread a rotated token.
+
+**Without Kubernetes:** the account is a system user. Compare `id $SERVICE_USER` with `namei -l $FILE`.
+
+**The mechanism:** [the chapter](api_requests.md).
+
+## Your API key is wrong
+
+**Confirm:** `401` or `403` from a service that neither Kubernetes nor the host runs.
+
+**You have reached a root cause.**
+
+**Cut here:** check the key or password that is actually sent, and its expiry; a Secret in an environment variable is read only when the container starts.
+
+**The mechanism:** [the chapter](api_requests.md).
+
 ## MTU mismatch
 
 **Confirm:** small requests work, large ones hang.
@@ -412,6 +435,16 @@ remove the cause. The graph as drawn has 113 loops, and cutting at
    ```
 
    - a certificate shows `<invalid>` residual time: [Expired certificate](#expired-certificate)
+3. Run:
+
+   ```sh
+   # Linux
+   journalctl -u $UNIT -n 200
+   # Kubernetes
+   kubectl logs $POD --tail=200
+   ```
+
+   - `401`, `403` or `Permission denied` for the service's own account: [A service account is refused](#a-service-account-is-refused)
 
 **Cut here:** find why it cannot reach the API server, and restart it.
 
@@ -719,6 +752,8 @@ remove the cause. The graph as drawn has 113 loops, and cutting at
    kubectl logs $POD --tail=200
    ```
 
+   - `401`, `403` or `Permission denied` for the service's own account: [A service account is refused](#a-service-account-is-refused)
+   - `401`, `403` or `invalid API key` from somebody else's service: [Your API key is wrong](#your-api-key-is-wrong)
    - `timeout` or `deadline exceeded` on outgoing calls: [Calls time out](#calls-time-out)
    - `connection refused`, `reset` or `cannot assign requested address`: [Connections fail](#connections-fail)
    - `No space left on device` or `Input/output error`: [Writes fail](#writes-fail)
