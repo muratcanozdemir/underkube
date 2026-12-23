@@ -47,6 +47,21 @@ The Burstable and Guaranteed Pods request the same 250m and get the same
 - `cpu.weight` is computed from the request by the runtime, and the formula has
   changed between runtime versions. Read the file rather than computing it.
 
+## Diagnosing
+
+Read what was derived, not what was written:
+
+```sh
+cd /sys/fs/cgroup/$GROUP && grep . cpu.weight cpu.max memory.max
+cat /proc/$PID/oom_score_adj
+kubectl get pod $POD -o jsonpath='{.status.qosClass}'
+```
+
+`max` in `memory.max` or `cpu.max` means no limit reached the kernel. Of two
+processes of similar size, the one with the higher `oom_score_adj` is killed
+first when the whole node is short. A class you did not expect usually means one
+container, often a sidecar, lacks a request or a limit.
+
 ## Change one thing
 
 Take the memory limit away from the `guaranteed` Pod, keeping its request and

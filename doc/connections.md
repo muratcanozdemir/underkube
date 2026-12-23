@@ -51,6 +51,22 @@ Policies select Pods, add up, and are about connections, not packets: replies
 to an allowed connection are allowed. An egress policy that forgets UDP and TCP
 port 53 to the DNS Pods breaks every name lookup.
 
+## Diagnosing
+
+Run these from where the client is: `nsenter -t $PID -n` on the node gives a
+Pod's network with the node's tools ([how](method.md#from-a-pod-to-its-cgroup-and-namespaces)).
+
+```sh
+curl -sS -o /dev/null -w '%{time_connect} %{time_total}\n' http://$HOST:$PORT/   # refused, or waiting?
+ip route get $ADDRESS      # is there a route, and by which interface?
+ss -ltn                    # in the server's namespace: which address and port listen
+nft list ruleset           # on the way: which drop or reject counter moves
+```
+
+An error at once and an error after a wait are different faults: go back to the
+table above with that answer. `127.0.0.1` in the `Local Address` column means
+nobody outside that namespace can connect.
+
 ## Change one thing
 
 In the experiment, start the server with `--bind 127.0.0.1`. Port 8080, which

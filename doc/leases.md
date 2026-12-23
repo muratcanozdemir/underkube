@@ -67,6 +67,21 @@ Lease too: when it stops being renewed the node becomes `NotReady`, and after a
 tolerance period its Pods are evicted. The control plane cannot tell a dead
 node from an unreachable one, whose containers may still be running.
 
+## Diagnosing
+
+```sh
+kubectl -n $NS get lease $NAME -o jsonpath='{.spec.holderIdentity} {.spec.renewTime} {.spec.leaseTransitions}{"\n"}'
+kubectl -n kube-node-lease get lease $NODE -o jsonpath='{.spec.renewTime}{"\n"}'
+date -u
+```
+
+The first line says who leads, when it last renewed, and how often the lead has
+changed hands. A `renewTime` older than the lease's duration means nobody is
+leading. A count that keeps rising means holders keep losing it: look for
+[throttling](cpu.md), long pauses or a slow API server. For a `NotReady` node,
+compare its Lease with the clock, then ask on the node whether the kubelet
+runs.
+
 ## Change one thing
 
 In the demo, set `pause = 15`, and then 16. At 15, `b` never gets the lease and

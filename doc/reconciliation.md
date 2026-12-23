@@ -73,6 +73,23 @@ object whose `resourceVersion` climbs without end.
 An **operator** is this, for a resource of your own. Write it so that running
 it twice, or after missing everything, gives the same result.
 
+## Diagnosing
+
+Walk the chain from the object you changed to the last one that appeared:
+
+```sh
+kubectl get deploy,rs,pod                        # where does the chain stop?
+kubectl get deploy $NAME -o jsonpath='{.metadata.generation} {.status.observedGeneration}{"\n"}'
+kubectl get events --sort-by=.lastTimestamp      # what the next loop says
+kubectl get deploy $NAME --watch -o jsonpath='{.metadata.resourceVersion}{"\n"}'
+```
+
+An `observedGeneration` behind `generation` means the controller has not yet
+acted on your change: is it running, and does it hold its
+[Lease](leases.md)? A `resourceVersion` that climbs while you change nothing
+means something keeps writing; `metadata.managedFields`
+(`--show-managed-fields`) names the writers.
+
 ## Change one thing
 
 In the demo, set `lost = 0`. Both controllers now keep five running, and nothing

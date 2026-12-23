@@ -48,6 +48,20 @@ Scaling on a queue's length or on [pressure](pressure.md) often follows the
 need better than utilisation does. More replicas do not help a shared
 bottleneck; a database with a connection limit gets worse.
 
+## Diagnosing
+
+```sh
+kubectl describe hpa $NAME     # current against target, conditions and events
+kubectl get deploy $NAME -o jsonpath='{.spec.template.spec.containers[*].resources}{"\n"}'
+```
+
+| You see | Meaning |
+|---|---|
+| `<unknown>` for the current value, `ScalingActive False` | no metric: nothing serves it, or a container has no request |
+| `ScalingLimited True` | the answer is outside `minReplicas` and `maxReplicas` |
+| on target, but slow | the request is too large, or the usage is capped: check [throttling](cpu.md) |
+| more replicas, still pending | [scheduling](scheduling.md), not the autoscaler |
+
 ## Change one thing
 
 In the demo, raise `request_millis` from 200 to 360 and leave the load alone.

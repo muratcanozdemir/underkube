@@ -13,6 +13,9 @@
 3. **The page** goes in `doc/NAME.md`, with an entry in `doc/SUMMARY.md` and a
    row in `doc/symptoms.md`. Structure: symptom, mechanism, without Kubernetes,
    in Kubernetes, diagnosing, change one thing.
+   `make test` insists on the last two. After each saved output, say which
+   lines matter and what they rule out, without numbers that differ between
+   runs.
 
 4. **Demos.** A ```` ```python,demo ```` block is editable and runnable in the
    page; `name = 5  # 0..10` gives it a slider.

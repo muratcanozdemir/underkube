@@ -72,6 +72,21 @@ print("recovered" if useful[-1] >= arrivals else "still down")
 - Circuit breakers, which stop calling what keeps failing.
 - Probes that do not turn overload into restarts.
 
+## Diagnosing
+
+1. Count requests at the front door and at each dependency over the same
+   minute. A ratio well above the number of calls one request should make is
+   retries.
+2. At a server, is work queueing? `ss -ltn`: `Recv-Q` on the listening socket is
+   the connections not yet accepted.
+3. At a client, `ss -Htn state established dport = :$PORT | wc -l` says how much
+   of its connection pool is in use.
+4. Does it recover when you stop the trigger? If not, look at the offered load,
+   not at what started it.
+
+TCP's retransmissions (`TcpRetransSegs`) are not these retries: the kernel sends
+those, inside one request.
+
 ## Change one thing
 
 In the demo, lower `arrivals` to 3 and leave two retries. Even tripled, the
