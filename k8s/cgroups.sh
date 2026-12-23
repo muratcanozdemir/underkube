@@ -16,5 +16,5 @@ done
 k wait pod --all --for=condition=Ready --timeout=120s >/dev/null
 for q in besteffort burstable guaranteed; do
 	echo "== $q: $(k get pod $q -o jsonpath='{.status.qosClass}') =="
-	k exec $q -- sh -c 'cd /sys/fs/cgroup; for f in cpu.max cpu.weight memory.max memory.oom.group; do printf "%-18s %s\n" $f "$(cat $f)"; done; printf "%-18s %s\n" oom_score_adj "$(cat /proc/1/oom_score_adj)"'
+	k exec $q -- sh -c 'cd /sys/fs/cgroup; for f in cpu.max cpu.weight memory.max memory.swap.max memory.oom.group; do printf "%-18s %s\n" $f "$(cat $f)"; done; printf "%-18s %s\n" oom_score_adj "$(cat /proc/1/oom_score_adj)"'
 done

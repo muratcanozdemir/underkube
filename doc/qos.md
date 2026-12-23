@@ -14,6 +14,8 @@ Requests and limits go to different places.
 | memory request | scheduler, kubelet | placement, `oom_score_adj`, [eviction](eviction.md) order |
 | memory limit | kernel | `memory.max` |
 
+Since 1.35 they can be [changed while the Pod runs](resize.md).
+
 From these, each Pod gets a QoS class: `Guaranteed` when every container has
 CPU and memory limits equal to its requests, `BestEffort` when none has either,
 `Burstable` otherwise. It is derived, not declared.
@@ -30,6 +32,8 @@ CPU and memory limits equal to its requests, `BestEffort` when none has either,
 
 The Burstable and Guaranteed Pods request the same 250m and get the same
 `cpu.weight`, 35. Older runtimes wrote 10 for that request.
+
+`memory.swap.max` is 0 in all three: none of them may [swap](memory.md#swap).
 
 `oom_score_adj` tips the kernel's choice in a node-wide shortage:
 `BestEffort` processes go first, `Guaranteed` ones almost never.

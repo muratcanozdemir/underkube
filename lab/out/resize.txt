@@ -1,0 +1,11 @@
+== as started ==
+pid 10  cpu.max 20000 100000  memory.max 64 MiB  used 20% of a CPU
+
+== write new limits under the running process ==
+pid 10  cpu.max 50000 100000  memory.max 128 MiB  used 50% of a CPU
+
+== lower memory.max below what it holds ==
+the write succeeded, status 0
+Killed
+the process: exit status 137
+oom_kill 1

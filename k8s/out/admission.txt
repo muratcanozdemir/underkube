@@ -1,0 +1,11 @@
+== a validating policy ==
+The pods "plain" is invalid: : ValidatingAdmissionPolicy 'underkube-memory-limit' with 
+binding 'underkube-memory-limit' denied request: every container needs a memory limit
+
+== and a mutating policy, which runs first ==
+pod/plain created
+stored limits   {"memory":"64Mi"}
+memory.max      67108864
+
+$ kubectl get validatingwebhookconfigurations,mutatingwebhookconfigurations
+No resources found

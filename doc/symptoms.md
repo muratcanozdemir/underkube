@@ -6,6 +6,7 @@
 | Exit 137, not `OOMKilled` | who sent `SIGKILL`: probe, grace period | [Signals](signals.md) |
 | Deletion takes 30 s | PID 1 and `SIGTERM` | [Signals](signals.md) |
 | `CrashLoopBackOff` | `logs --previous`, `lastState` | [Restarts](restarts.md) |
+| Limits changed without a restart, or a resize does nothing | `status...resources`, `PodResize*` conditions | [Resizing](resize.md) |
 | Slow, CPU looks low | `cpu.stat` throttling | [CPU](cpu.md) |
 | Slow, nothing looks busy | `*.pressure` | [Pressure](pressure.md) |
 | `fork: Resource temporarily unavailable` | `pids.events` | [Process ids](pids.md) |
@@ -24,7 +25,10 @@
 | Certificate error | chain, name, clock | [TLS](tls.md) |
 | 502, 503, 504 | the proxy's log, endpoints, timeouts | [5xx](http_errors.md) |
 | `ImagePullBackOff` | the event's message | [Restarts](restarts.md#imagepullbackoff) |
-| `401`, `403`, webhook refusal | identity, RBAC, admission | [Refused requests](api_requests.md) |
+| `401`, `403`, webhook or policy refusal | identity, RBAC, admission | [Refused requests](api_requests.md) |
+| A field nobody wrote | mutating policies and webhooks | [Refused requests](api_requests.md) |
+| Helper stops before the application has finished | sidecar or ordinary container | [Signals](signals.md) |
+| `cannot allocate all claims` | `ResourceClaim`, `ResourceSlice` | [Scheduling](scheduling.md) |
 | `Pending` | `FailedScheduling` reasons, requests | [Scheduling](scheduling.md) |
 | Rollout stuck | readiness, ReplicaSets | [Rollouts](rollouts.md) |
 | `the object has been modified` | concurrent writers | [API server](watches.md) |
