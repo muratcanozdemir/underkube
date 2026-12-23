@@ -1,7 +1,7 @@
 # `make help` lists the targets.
 .PHONY: help test assets vm site book demo-test image cluster cluster-two cluster-down outputs
 
-LABS = signals namespaces capabilities seccomp memory cpu resize pids pressure overlayfs disk_full mounts \
+LABS = signals namespaces capabilities seccomp memory cpu resize pids pressure overlayfs disk_full mounts frozen \
 	pod_network mtu services netpolicy tcp ports dns tls \
 	bpf_forward bpf_service bpf_runqlat bpf_retransmits bpf_drops
 CLUSTER = oom cgroups resize pod termination sidecar crashloop imagepull pending dns services configmap security \

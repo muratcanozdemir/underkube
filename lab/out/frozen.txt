@@ -1,0 +1,12 @@
+== freeze the filesystem, then write to it ==
+State:	D (disk sleep)
+waiting in: mnt_want_write
+
+== SIGKILL does not end it: the signal waits too ==
+State:	D (disk sleep)
+SigPnd:	0000000000000100
+
+== thaw, and the signal is delivered ==
+Killed
+exit status 137
+bytes in the file: 0

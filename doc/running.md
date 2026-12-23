@@ -20,7 +20,9 @@ make cluster-down         # delete both
 
 Making namespaces and cgroups takes root. `lab/run.sh` therefore runs each
 script in a throwaway container started with `--privileged`, which gets its own
-cgroup and network namespaces. **A privileged container is not a security
+cgroup and network namespaces. The storage
+experiment also takes one of your machine's loop devices, and freezes the small
+filesystem it puts there. **A privileged container is not a security
 boundary**: it can do to your machine what root can. Read a script before you
 run it, and use a virtual machine if the machine matters.
 

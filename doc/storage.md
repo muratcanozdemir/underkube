@@ -52,12 +52,46 @@ with tempfile.TemporaryDirectory() as directory:
 A read or write on a hard-mounted NFS volume whose server is gone does not
 fail; it waits. The process shows as state `D` in `ps`. NFS waits can usually be
 ended by `SIGKILL`, but not by gentler signals, and some paths and drivers
-cannot be interrupted at all; then the Pod stays `Terminating`. `soft` mounts return errors instead, at the risk of silently
-incomplete writes.
+cannot be interrupted at all; then the Pod stays `Terminating`. `soft` mounts
+return errors instead, at the risk of silently incomplete writes.
 
-Look for `D` state, `/proc/<pid>/stack`, and `server not responding` in the
-kernel log. This experiment needs an NFS server, so the book has no
-reproduction of it.
+## Without Kubernetes
+
+A frozen filesystem makes writers wait in the same state, and needs no server.
+`fsfreeze` is what a snapshot tool uses to hold a filesystem still:
+
+```sh
+{{#include ../lab/frozen.sh}}
+```
+
+```text
+{{#include ../lab/out/frozen.txt}}
+```
+
+<div class="vm-lab" data-lab="frozen"></div>
+
+The writer is in state `D` inside the kernel, before the file was even made.
+`SIGKILL` is recorded as pending (`0x100` in `SigPnd` is the bit for signal 9) and nothing acts
+on it, because this wait does not look for signals. Only when the filesystem
+thaws does the kernel finish what the writer was doing and then end it: the file
+now exists, empty. So a `kill -9` that "does nothing" points at what the
+process is waiting for, not at the process.
+
+This reproduces a filesystem that has stopped, not NFS: which signals a wait
+there answers to is up to that filesystem.
+
+## Diagnosing
+
+```sh
+ps -eo pid,stat,wchan:32,cmd | awk '$2 ~ /^D/'   # who is waiting, and in what
+cat /proc/$PID/stack                             # the way it got there (root)
+dmesg -T | grep -E 'blocked for more than|not responding|I/O error'
+findmnt -T $DIRECTORY                            # which filesystem that path is on
+```
+
+In Kubernetes run these on the node, not in the Pod. `kubectl describe pod`
+tells the two steps apart: `FailedAttachVolume` sends you to the driver's
+controller logs, `FailedMount` to the node's kernel log.
 
 ## Change one thing
 
@@ -65,3 +99,5 @@ In the example, remove the `fsync` of the directory. It still passes, and it
 would pass however often you ran it: the difference shows only if the machine
 loses power before the directory reaches the disk. Durability cannot be tested
 by reading back what you wrote.
+
+<link rel="stylesheet" href="demo/vendor/@xterm/xterm/xterm.css">
