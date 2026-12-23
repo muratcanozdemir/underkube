@@ -54,13 +54,27 @@ for (const file of pages) {
   const rooms = JSON.parse(await page.locator("#finder script").textContent());
   const wrong = [];
   for (const [id, title, signs, walkable] of rooms) {
-    await page.locator("#finder button").click();
+    await page.locator("#finder > button").click();
     for (const tag of signs) await page.locator(`#finder input[value="${tag}"]`).check();
     const heading = walkable ? "Start here and walk back:" : "Or it may already be this cause:";
     const first = await page.locator(`#finder p:text-is("${heading}") + ol li a`).first().textContent();
     if (first !== title || !(await page.locator(`[id="${id}"]`).count())) wrong.push(title);
   }
   check(!wrong.length && !errors.length, `runbook: the picker finds all ${rooms.length} rooms ${wrong} ${errors}`);
+  // "Slow" alone asks a follow-up, and answering it ticks the tag.
+  await page.locator("#finder > button").click();
+  await page.locator('#finder input[value="slow"]').check();
+  await page.locator("#finder .follow-up button").first().click();
+  check(await page.locator('#finder input[value="cpu_high"]').isChecked()
+    && !(await page.locator("#finder .follow-up").count()), "runbook: the follow-up to \"slow\" ticks a tag");
+  // "Errors" asks how they began, and each room says which ticks it matched.
+  await page.locator("#finder > button").click();
+  await page.locator('#finder input[value="errors"]').check();
+  const reasons = await page.locator("#finder li").allTextContents();
+  check(reasons.length && reasons.every((text) => text.includes("(matched: errors or 5xx responses)")),
+    "runbook: each room says what it matched");
+  await page.locator("#finder .follow-up button").first().click();
+  check(await page.locator('#finder input[value="deploy"]').isChecked(), "runbook: the follow-up to \"errors\" ticks a tag");
   await page.close();
 }
 // The Linux lab: the buttons on two pages, the second button reusing the machine.

@@ -127,7 +127,8 @@ TAGS = {
         "connect": "Connections are refused or reset",
         "errors": "Errors or 5xx responses",
         "tls": "Certificate errors",
-        "denied": "401, 403 or Permission denied",
+        "denied": "401 or 403 responses",
+        "permission": "Permission denied",
     },
     "Control plane": {
         "api": "kubectl or the API fails",
@@ -179,7 +180,7 @@ SIGNS = {node: tags.split() for node, tags in {
     "node_loss": "node_down unready new",
     "bad_rollout": "errors deploy unready",
     "cert_expiry": "tls errors",
-    "account_refused": "denied stuck",
+    "account_refused": "permission denied stuck",
     "wrong_key": "denied errors",
     "mtu_mismatch": "large timeout",
     "traffic_spike": "traffic slow cpu_high",
