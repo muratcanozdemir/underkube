@@ -1,0 +1,14 @@
+== before ==
+the socket says it is connected to 10.96.228.193:80
+HTTP/1.0 200 OK
+the proxy has seen: 0 connections
+
+== with the program on the Pod's cgroup ==
+the socket says it is connected to 127.0.0.1:15001
+HTTP/1.0 200 OK
+-- the proxy logged --
+127.0.0.1:44304 asked for 10.96.228.193:80
+
+== the proxy dies; the application and the Service are fine ==
+[Errno 111] Connection refused
+another Pod, calling the same Service: 200

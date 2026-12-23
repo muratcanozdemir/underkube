@@ -29,6 +29,7 @@ for name, result, arguments in [
     ("bpf_program__section_name", c.c_char_p, [c.c_void_p]),
     ("bpf_program__pin", c.c_int, [c.c_void_p, c.c_char_p]),
     ("bpf_program__attach", c.c_void_p, [c.c_void_p]),
+    ("bpf_program__attach_cgroup", c.c_void_p, [c.c_void_p, c.c_int]),
     ("bpf_link__pin", c.c_int, [c.c_void_p, c.c_char_p]),
     ("bpf_map__name", c.c_char_p, [c.c_void_p]),
     ("bpf_map__pin", c.c_int, [c.c_void_p, c.c_char_p]),
@@ -118,7 +119,10 @@ def load(path, directory, cgroup=None):
         check(libbpf.bpf_program__pin(program, f"{directory}/{name}".encode()) == 0, f"pin {name}")
         if section == "tc":
             continue  # tc attaches it, to the interfaces it is wanted on
-        link = libbpf.bpf_program__attach(program)
+        if section.startswith("tp/"):
+            link = libbpf.bpf_program__attach(program)
+        else:
+            link = libbpf.bpf_program__attach_cgroup(program, os.open(cgroup, os.O_RDONLY))
         check(link, f"attach {name}")
         # A bpf file system allows no dots in names.
         check(libbpf.bpf_link__pin(link, f"{directory}/{name}_link".encode()) == 0, f"keep {name}")

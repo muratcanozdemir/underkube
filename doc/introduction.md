@@ -38,12 +38,14 @@ limits.
 | [Resources](memory.md) | cgroups, CPU scheduling, memory accounting | requests, limits, OOMKilled, eviction |
 | [Filesystems](overlayfs.md) | mounts, OverlayFS, inodes, quotas | images, volumes, ConfigMaps |
 | [Networking](pod_network.md) | veth, routing, NAT, conntrack, DNS, TCP | CNI, Services, NetworkPolicy, CoreDNS |
-| [eBPF](ebpf.md) | tc, tracepoints, maps | CNI plugins, kube-proxy replacements |
+| [eBPF](ebpf.md) | tc, cgroup hooks, tracepoints, maps | CNI plugins, kube-proxy replacements, service meshes |
 | [Control](reconciliation.md) | feedback loops, versions, watches, leases | controllers, API server, etcd |
 | [Placement](scheduling.md) | resource accounting, constraints | the scheduler |
 | [Failure](retries.md) | timeouts, retries, queues | probes, cascades |
 
-Not covered: metrics and tracing systems (Prometheus, OpenTelemetry), service
-meshes, and the internals of particular CNI and CSI drivers.
+Not covered: metrics and tracing systems (Prometheus, OpenTelemetry), and the
+internals of particular CNI plugins, service meshes and CSI drivers. The eBPF
+chapters show the mechanisms those are built on, with programs small enough to
+read.
 
 If you came with a broken system, start at the [symptom index](symptoms.md).

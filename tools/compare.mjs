@@ -53,6 +53,7 @@ const rules = {
   "k8s/configmap": [[/took \d+ s/, "took N s"], [/\.\.\d{4}_[\d_]+\.\d+/g, "..STAMP"]],
   // Which restart is caught waiting is chance, and the delay grows with it.
   "k8s/crashloop": [[/^restarts=\d+/, "restarts=N"], [/^back-off [\dms]+ /, "back-off T "]],
+  "k8s/mesh": [[/10\.96\.\d+\.\d+/, "CLUSTERIP"], [/^127\.0\.0\.1:\d+ asked/, "127.0.0.1:P asked"]],
   "k8s/imagepull": [[/ \d+s$/, " AGE"], [/on [\d.]+:53/, "on RESOLVER:53"]],
   "k8s/pending": [[/\(\d+%\)/g, "(N%)"]],
   "k8s/pod": [...namespaces, [/^(pause processes:) \d+/, "$1 N"]],
