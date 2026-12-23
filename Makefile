@@ -6,7 +6,7 @@ LABS = signals namespaces capabilities seccomp memory cpu pids pressure overlayf
 	bpf_forward bpf_service bpf_runqlat bpf_retransmits bpf_drops
 CLUSTER = oom cgroups pod termination crashloop imagepull pending dns services configmap security \
 	netpolicy rollout finalizer api rbac \
-	bpf_service bpf_runqlat
+	bpf_service bpf_runqlat mesh
 # These need two nodes, and so a cluster of their own.
 CLUSTER2 = bpf_nodes
 export KUBECONFIG = $(CURDIR)/.kubeconfig
