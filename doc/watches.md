@@ -72,6 +72,11 @@ print("full lists made:", informer.lists)
 {{#include ../k8s/out/api.txt}}
 ```
 
+The `Conflict` is the version check: the copy written back was read before the
+change. `410` with reason `Expired` answers a watch from a version that is no
+longer kept, and the client must list again. The last table shows who holds
+each lease, and how often it has changed hands.
+
 ## Diagnosing
 
 A controller that "does nothing" may have a stale cache, a broken watch, a

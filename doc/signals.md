@@ -29,6 +29,11 @@ which is to die, does not happen. Your program is usually that process.
 
 <div class="vm-lab" data-lab="signals"></div>
 
+The last line of the first part matters most: a program that calls `exit(137)`
+reports the same number as one that was killed. In the second part `SIGTERM`
+had no effect and `SIGKILL` from outside the namespace did. With a handler the
+same signal ends the process at once, with status 0.
+
 ## In Kubernetes
 
 Deleting a Pod starts a countdown of `terminationGracePeriodSeconds` (30 by
@@ -45,6 +50,11 @@ leaves less time after `SIGTERM`.
 ```text
 {{#include ../k8s/out/termination.txt}}
 ```
+
+The deaf program's deletion took the whole grace period: it was ended by the
+`SIGKILL` at the end of it. The polite one left as soon as it was asked. A
+deletion that takes exactly the grace period therefore points at a first
+process that ignores `SIGTERM`, or does not finish in time.
 
 ## Sidecars
 

@@ -20,6 +20,11 @@ up and remove its note.
 {{#include ../k8s/out/finalizer.txt}}
 ```
 
+The first line says `deleted` and the object is still there: the reply only
+means that the deletion was accepted. `deletionTimestamp` with a non-empty
+`finalizers` list is the whole of `Terminating`, and the object was gone as soon
+as the list was empty.
+
 ## Diagnosing
 
 A stuck finalizer means its controller is not doing its part: it is not

@@ -23,6 +23,11 @@ was.
 
 <div class="vm-lab" data-lab="overlayfs"></div>
 
+One byte changed, and `upper/big` is the size of the whole file: it was copied
+up first. `upper/old` is a character device of size 0, the whiteout that hides
+a file which `ls lower` still lists. So disk use follows the size of the files
+touched, not of the changes, and a deletion frees nothing below.
+
 ## In Kubernetes
 
 The writable layer belongs to the container, not to the Pod: a restart starts

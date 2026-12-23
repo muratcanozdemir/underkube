@@ -24,6 +24,10 @@ A mount of the whole directory follows. A `subPath` mount holds the old file.
 
 <div class="vm-lab" data-lab="mounts"></div>
 
+The directory mount shows the new value, so the update did happen. The `subPath`
+mount still shows the old one, and `mountinfo` says why: it points at the file
+in `..v1`, marked `//deleted`, which lives on only because it is mounted.
+
 ## In Kubernetes
 
 ```sh

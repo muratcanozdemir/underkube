@@ -49,6 +49,11 @@ if later:
 {{#include ../k8s/out/crashloop.txt}}
 ```
 
+`CrashLoopBackOff` is only the reason for *waiting*; the back-off message says
+how long. The failure is in `last exit` and in the log, where the program says
+that it cannot open its configuration. An image or a command that could not be
+run at all would have left no such line.
+
 ## Diagnosing
 
 The current container has not failed; the previous one has. Read

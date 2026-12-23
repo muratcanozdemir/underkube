@@ -60,6 +60,11 @@ outside, with nothing installed in it.
 {{#include ../k8s/out/bpf_runqlat.txt}}
 ```
 
+The two views agree. The cgroup's counters say how often it was throttled, and
+the node sees long waits about as often, with their length, which `cpu.stat`
+does not give for each one. Nothing was installed in or changed about the
+measured Pod.
+
 ## Diagnosing
 
 1. `cpu.stat`: is the cgroup [throttled](cpu.md)?

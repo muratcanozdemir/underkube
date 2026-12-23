@@ -23,6 +23,11 @@ validity period, by *the client's* clock.
 
 <div class="vm-lab" data-lab="tls"></div>
 
+One certificate, four answers. It verifies with the right authority and name;
+`hostname mismatch` (62) is the name, `unable to get local issuer certificate`
+(20) is the chain, and `certificate has expired` (10) is the clock, here moved
+forward with `-attime`. The number tells you which of the three to fix.
+
 ## In Kubernetes
 
 A Service has several names: `web`, `web.default`, `web.default.svc` and the

@@ -63,6 +63,11 @@ for pod in (Pod("a", cpu=first), Pod("b", cpu=second), Pod("c", cpu=third, prior
 {{#include ../k8s/out/pending.txt}}
 ```
 
+The message counts the one node and its reason, and says that preemption would
+not help: removing every other Pod would still leave too little for this
+request. The table below it is what the scheduler adds up, requests and limits
+as declared. Nowhere does it show what is in use.
+
 ### Claims on devices
 
 CPU and memory are amounts. A device such as a GPU is a particular thing, with
