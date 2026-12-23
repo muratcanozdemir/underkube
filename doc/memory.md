@@ -15,7 +15,9 @@ Three things are often mistaken:
 - The limit is not on virtual memory. Mapping costs nothing; touching pages
   does.
 - File cache counts towards the charge, but is given back. A container "using"
-  its whole limit may be healthy.
+  its whole limit may be healthy. Pages not yet written to disk have to be
+  written first, and on some kernels a fast enough writer is killed before they
+  are.
 - Files in `tmpfs` (an `emptyDir` with `medium: Memory`, `/dev/shm`) are memory
   that cannot be given back, and they outlive the process that wrote them.
 
