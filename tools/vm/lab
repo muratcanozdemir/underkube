@@ -3,7 +3,7 @@
 # and a cgroup of its own, so that one leaves nothing behind for the next.
 if [ ! -f "/lab/$1.sh" ]; then
 	echo "usage: lab NAME, where NAME is one of:"
-	cd /lab && ls *.sh | grep -vxE 'cgroup.sh|netns.sh|run.sh' | sed 's/\.sh$//' | tr '\n' ' ' | fold -s -w 76
+	cd /lab && ls *.sh | grep -vxE 'cgroup.sh|netns.sh|routed.sh|run.sh' | sed 's/\.sh$//' | tr '\n' ' ' | fold -s -w 76
 	echo
 	exit 1
 fi

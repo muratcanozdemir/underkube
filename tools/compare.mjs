@@ -31,6 +31,8 @@ const rules = {
   "lab/services": [...conntrack, [/src=10\.244\.0\.1[12]\b(?= dst=10\.244\.0\.1 )/, "src=BACKEND"]],
   "lab/tls": [[/-attime \d+/, "-attime T"]],
   "k8s/api": [[/version: 1 \(\d+\)/, "version: 1 (N)"], [/_[0-9a-f-]{36}/, "_UUID"]],
+  "k8s/bpf_nodes": [[/10\.244\.\d+\.\d+/g, "POD"], [/172\.\d+\.\d+\.\d+/, "NODE"], [/veth[0-9a-f]{8}/, "vethX"]],
+  "k8s/bpf_service": [[/10\.96\.\d+\.\d+/, "CLUSTERIP"], [/10\.244\.0\.\d+/g, "POD"]],
   "k8s/configmap": [[/took \d+ s/, "took N s"], [/\.\.\d{4}_[\d_]+\.\d+/g, "..STAMP"]],
   // Which restart is caught waiting is chance, and the delay grows with it.
   "k8s/crashloop": [[/^restarts=\d+/, "restarts=N"], [/^back-off [\dms]+ /, "back-off T "]],

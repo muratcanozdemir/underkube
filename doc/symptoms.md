@@ -30,4 +30,6 @@
 | `the object has been modified` | concurrent writers | [API server](watches.md) |
 | `NotReady` node | kubelet, its Lease, pressure | [Leases](leases.md) |
 | Stuck `Terminating` | finalizers, kubelet, `D` state | [Deletion](deletion.md) |
+| Firewall rule counts nothing, packets still flow | programs on the veth | [eBPF network](ebpf.md) |
+| Service works, no rules or conntrack entry | the plugin's maps | [Services in eBPF](ebpf_services.md) |
 | Down after the cause is fixed | retries, queues | [Cascades](retries.md) |

@@ -11,7 +11,9 @@ lab/run.sh memory         # one Linux experiment
 make cluster              # a one-node kind cluster, with its own kubeconfig
 export KUBECONFIG=$PWD/.kubeconfig
 k8s/run.sh oom            # one cluster experiment
-make cluster-down
+make cluster-two          # a second cluster, of two nodes
+k8s/run.sh bpf_nodes      # the one experiment that needs them
+make cluster-down         # delete both
 ```
 
 ## What the lab needs, and why
@@ -32,13 +34,20 @@ mounts a second `sysfs` in the node, without which `kind` cannot start a Pod
 with a user namespace. Look
 over `lab/out` and `k8s/out` before you publish them.
 
+## The eBPF experiments
+
+Their programs are in `lab/bpf`. `make image` compiles them with clang in a
+stage of its own, so you need no compiler. They have run on Linux 6.1 and 7.0;
+an older kernel may lack a helper.
+
 ## In the browser
 
 The pages with a Linux experiment have a button that runs it in your browser, in
 a 32-bit PC emulated by [v86](https://github.com/copy/v86), running Debian with
 Linux 6.1. The scripts are the same. The numbers are not: the machine is many
-times slower than yours and has one CPU, so timings and the CPU experiment's
-figures differ most. The cluster experiments cannot run this way.
+times slower than yours and has one CPU, so timings and the
+CPU experiment's figures differ most. The cluster experiments
+cannot run this way.
 
 In the terminal, `lab` lists the experiments and `lab NAME` runs one in
 namespaces of its own. The scripts are in `/lab`.

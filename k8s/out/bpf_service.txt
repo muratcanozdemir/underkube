@@ -1,0 +1,10 @@
+== through kube-proxy ==
+4 requests answered
+connections kube-proxy's rule has counted: 4
+
+== through the eBPF program ==
+4 requests answered
+connections kube-proxy's rule has counted: 4
+conntrack entries for the ClusterIP: 0
+10.96.188.60:80 -> 10.244.0.37:8080, 10.244.0.36:8080
+connections tracked: 4

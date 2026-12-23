@@ -37,8 +37,10 @@
 # Networking
 
 - [The Pod network](pod_network.md)
+- [A Pod network in eBPF](ebpf.md)
 - [MTU](mtu.md)
 - [Services are address translation](services.md)
+- [Services without kube-proxy](ebpf_services.md)
 - [DNS and ndots:5](dns.md)
 - [Refused, timed out, reset](connections.md)
 - [TCP states and queues](tcp.md)

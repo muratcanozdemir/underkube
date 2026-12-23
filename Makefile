@@ -1,10 +1,14 @@
 # `make help` lists the targets.
-.PHONY: help test assets vm site book demo-test image cluster cluster-down outputs
+.PHONY: help test assets vm site book demo-test image cluster cluster-two cluster-down outputs
 
 LABS = signals namespaces capabilities seccomp memory cpu pids pressure overlayfs disk_full mounts \
-	pod_network mtu services netpolicy tcp ports dns tls
+	pod_network mtu services netpolicy tcp ports dns tls \
+	bpf_forward bpf_service
 CLUSTER = oom cgroups pod termination crashloop imagepull pending dns services configmap security \
-	netpolicy rollout finalizer api rbac
+	netpolicy rollout finalizer api rbac \
+	bpf_service
+# These need two nodes, and so a cluster of their own.
+CLUSTER2 = bpf_nodes
 export KUBECONFIG = $(CURDIR)/.kubeconfig
 
 help: ## list the targets
@@ -42,9 +46,15 @@ cluster: image ## make the kind cluster, with its kubeconfig in .kubeconfig
 	sh k8s/allow-userns.sh
 	@echo 'export KUBECONFIG=$(KUBECONFIG)'
 
-cluster-down: ## delete the cluster
-	kind delete cluster --name underkube
+cluster-two: image ## make a second kind cluster, of two nodes, in .kubeconfig-two
+	printf 'kind: Cluster\napiVersion: kind.x-k8s.io/v1alpha4\nnodes:\n- role: control-plane\n- role: worker\n' | \
+		kind create cluster --name underkube-two --wait 180s --config - --kubeconfig $(KUBECONFIG)-two
+	kind load docker-image underkube-lab --name underkube-two
 
-outputs: image ## run every experiment again and rewrite its saved output (needs `make cluster`)
+cluster-down: ## delete the clusters
+	kind delete cluster --name underkube
+	kind delete cluster --name underkube-two --kubeconfig $(KUBECONFIG)-two
+
+outputs: image ## run every experiment again and rewrite its saved output (needs `make cluster cluster-two`)
 	for n in $(LABS); do echo $$n; sh lab/run.sh $$n >lab/out/$$n.txt 2>&1 || exit 1; done
-	for n in $(CLUSTER); do echo $$n; sh k8s/run.sh $$n >k8s/out/$$n.txt 2>&1 || exit 1; done
+	for n in $(CLUSTER) $(CLUSTER2); do echo $$n; sh k8s/run.sh $$n >k8s/out/$$n.txt 2>&1 || exit 1; done

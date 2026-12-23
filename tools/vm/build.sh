@@ -13,6 +13,10 @@ cp "$root"/tools/vm/lab "$context/lab.sh"
 # The experiments are the same files that lab/run.sh runs.
 mkdir "$context/lab"
 cp "$root"/lab/*.sh "$root"/lab/*.py "$context/lab/"
+# The eBPF programs, from the stage of the lab image that compiles them. BPF byte
+# code is the same for every machine, so the 32-bit one can run these.
+docker build -q --target bpf -t underkube-bpf "$root/lab" >/dev/null
+docker run --rm underkube-bpf tar -C /bpf -c . | tar -C "$context" -x --one-top-level=bpf
 chmod 755 "$context"
 mkdir -p "$root/doc/demo/vm"
 docker run --rm ${BUILD_SECCOMP:+--security-opt "seccomp=$BUILD_SECCOMP"} \

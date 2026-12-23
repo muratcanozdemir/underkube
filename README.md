@@ -11,7 +11,7 @@ the book was printed by the scripts beside it.
 | Directory | What is in it |
 |---|---|
 | `doc/` | the book |
-| `lab/` | Linux experiments, without Kubernetes, and their output |
+| `lab/` | Linux experiments, without Kubernetes, and their output; eBPF programs in `lab/bpf/` |
 | `k8s/` | the same things in a `kind` cluster, and their output |
 | `src/` | Python models: scheduler, watches, leases, retries and others |
 | `tests/` | tests of the models and of the book |

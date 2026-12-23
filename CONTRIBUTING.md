@@ -5,6 +5,9 @@
    them, and commit the output in `out/`. Do not edit output by hand. Whatever
    differs from run to run (ids, addresses, timings) needs a rule in
    `tools/compare.mjs`, or the checks will fail.
+   An eBPF program goes in `lab/bpf/NAME.bpf.c`; `make image` and `make vm`
+   compile it. No `vmlinux.h`, CO-RE or `fentry`: the browser's kernel has no
+   BTF.
 2. **A model**, where the mechanism is not the kernel's, goes in `src/`, with
    tests in `tests/`.
 3. **The page** goes in `doc/NAME.md`, with an entry in `doc/SUMMARY.md` and a

@@ -1,0 +1,26 @@
+== routed by the node: a to b ==
+10.244.0.2 dev v-a scope link 
+10.244.0.3 dev v-b scope link 
+3 packets transmitted, 3 received
+the node's forward chain: counter packets 6
+
+== a program where each veth arrives on the node ==
+forward:[*fsobj] direct-action
+3 packets transmitted, 3 received
+the node's forward chain: counter packets 0
+10.244.0.2 dev v-a: 3 packets
+10.244.0.3 dev v-b: 3 packets
+
+== now forbid it, in the firewall ==
+3 packets transmitted, 3 received
+
+== take b out of the map: the packets go through the node again ==
+3 packets transmitted, 0 received
+
+== two nodes and a wire between them ==
+no route to the other node's Pods yet: 3 packets transmitted, 0 received
+with a program on each veth and each end of the wire: 3 packets transmitted, 3 received
+node1's route to 10.244.2.0/24: none
+-- node1's map --
+10.244.1.2 dev v-c: 3 packets
+10.244.2.2 dev wire via 192.168.50.2: 3 packets

@@ -20,6 +20,7 @@
 | What did the kernel do to it? | `memory.events`, `cpu.stat`, `pids.events`, `*.pressure` in its cgroup; the node's kernel log |
 | What is its network doing? | `ss -tanp`, `ip route`, `nstat`, inside its network namespace |
 | What did the node translate? | `conntrack -L`, `nft list ruleset` or `iptables-save` |
+| Is a program in the way? | `bpftool net show`, `bpftool cgroup tree`, `bpftool map dump` |
 | What is on its disk? | `df -h`, `df -i`, `findmnt` |
 
 Two habits save the most time. Read the *previous* container's state, because

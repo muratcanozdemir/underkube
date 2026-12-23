@@ -13,7 +13,8 @@ ends are joined by a bridge, or each is routed separately.
 Between nodes, the Pod network is either **routed** (the underlying network
 knows where each node's Pod range is) or **overlaid** (packets are wrapped in
 packets between nodes, such as VXLAN). Kubernetes requires only the result:
-every Pod reaches every Pod without NAT.
+every Pod reaches every Pod without NAT. Some plugins move packets with
+[eBPF programs](ebpf.md) instead of the node's routes.
 
 ## Without Kubernetes
 
