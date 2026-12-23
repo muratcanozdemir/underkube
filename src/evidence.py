@@ -80,6 +80,7 @@ SIGNATURES = [
 
 # What Linux alone has in place of a room that Kubernetes adds.
 WITHOUT = {
+    "bad_rollout": "the same after a package or unit file changes: compare the time of that change with when the trouble began.",
     "eviction": "nothing evicts. The kernel's OOM killer picks a process, or writes fail.",
     "reschedule": "nothing moves the process. A supervisor restarts it where it was, or not at all.",
     "node_mem_pressure": "the condition is the kubelet's. Linux has `/proc/pressure/memory` and the OOM killer.",

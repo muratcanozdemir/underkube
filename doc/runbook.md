@@ -78,6 +78,18 @@ remove the cause. The graph as drawn has 113 loops, and cutting at
 
 **You have reached a root cause.**
 
+If you came here from the picker, check first.
+Run:
+
+   ```sh
+   # Linux
+   cd /sys/fs/cgroup/$GROUP && grep . *.pressure cpu.stat memory.events pids.events
+   # Kubernetes
+   kubectl exec $POD -- sh -c 'cd /sys/fs/cgroup && grep . *.pressure cpu.stat memory.events pids.events'
+   ```
+
+You should see: `nr_throttled` rises between two runs. If not, this is the wrong room.
+
 **Cut here:** raise or remove the CPU limit.
 **It can backfire:** watch for [Not enough CPU on the node](#not-enough-cpu-on-the-node).
 
@@ -115,6 +127,18 @@ remove the cause. The graph as drawn has 113 loops, and cutting at
 
 **You have reached a root cause.**
 
+If you came here from the picker, check first.
+Run:
+
+   ```sh
+   # Linux
+   cd /sys/fs/cgroup/$GROUP && grep . *.pressure cpu.stat memory.events pids.events
+   # Kubernetes
+   kubectl exec $POD -- sh -c 'cd /sys/fs/cgroup && grep . *.pressure cpu.stat memory.events pids.events'
+   ```
+
+You should see: `memory.pressure` is high, or `high` rises in `memory.events`. If not, this is the wrong room.
+
 **Cut here:** raise the memory limit or shrink the working set.
 **It can backfire:** watch for [Node short of memory](#node-short-of-memory).
 
@@ -126,6 +150,18 @@ remove the cause. The graph as drawn has 113 loops, and cutting at
 
 **You have reached a root cause.**
 
+If you came here from the picker, check first.
+Run:
+
+   ```sh
+   # Linux
+   cd /sys/fs/cgroup/$GROUP && grep . *.pressure cpu.stat memory.events pids.events
+   # Kubernetes
+   kubectl exec $POD -- sh -c 'cd /sys/fs/cgroup && grep . *.pressure cpu.stat memory.events pids.events'
+   ```
+
+You should see: `io.pressure` is high. If not, this is the wrong room.
+
 **Cut here:** move the load off that volume, or get a faster one.
 
 **The mechanism:** [the chapter](storage.md).
@@ -135,6 +171,18 @@ remove the cause. The graph as drawn has 113 loops, and cutting at
 **Confirm:** the dependency's latency, measured by its caller.
 
 **You have reached a root cause.**
+
+If you came here from the picker, check first.
+Run:
+
+   ```sh
+   # Linux
+   curl -s -o /dev/null -w '%{time_connect} %{time_total}\n' $URL
+   # Kubernetes
+   kubectl exec $POD -- curl -s -o /dev/null -w '%{time_connect} %{time_total}\n' $URL
+   ```
+
+You should see: with `$URL` on the dependency, most of the total comes after connecting. If not, this is the wrong room.
 
 **Cut here:** a deadline and a circuit breaker on the calls.
 **It can backfire:** watch for [Errors](#errors).
@@ -147,6 +195,18 @@ remove the cause. The graph as drawn has 113 loops, and cutting at
 
 **You have reached a root cause.**
 
+If you came here from the picker, check first.
+Run:
+
+   ```sh
+   # Linux
+   time getent hosts $NAME
+   # Kubernetes
+   time kubectl exec $POD -- getent hosts kubernetes.default.svc.cluster.local
+   ```
+
+You should see: some lookups take about 5 s. If not, this is the wrong room.
+
 **Cut here:** find the drop; lower `ndots`, or cache on the node.
 
 **The mechanism:** [the chapter](dns.md).
@@ -157,6 +217,18 @@ remove the cause. The graph as drawn has 113 loops, and cutting at
 
 **You have reached a root cause.**
 
+If you came here from the picker, check first.
+Run:
+
+   ```sh
+   # Linux
+   grep -E '^(Tcp|Udp):' /proc/net/snmp
+   # Kubernetes
+   kubectl exec $POD -- grep -E '^(Tcp|Udp):' /proc/net/snmp
+   ```
+
+You should see: `RetransSegs` climbs between two runs. If not, this is the wrong room.
+
 **Cut here:** fix what the drop reason names.
 
 **The mechanism:** [the chapter](packet_loss.md).
@@ -166,6 +238,10 @@ remove the cause. The graph as drawn has 113 loops, and cutting at
 **Confirm:** a profile or the runtime's GC log, CPU not throttled.
 
 **You have reached a root cause.**
+
+If you came here from the picker, check first.
+In your own metrics: the runtime's GC log or a profile.
+You should see: long pauses while CPU is not throttled. If not, this is the wrong room.
 
 **Cut here:** fix the code or give the runtime more memory.
 **It can backfire:** watch for [Node short of memory](#node-short-of-memory).
@@ -178,6 +254,18 @@ remove the cause. The graph as drawn has 113 loops, and cutting at
 
 **You have reached a root cause.**
 
+If you came here from the picker, check first.
+Run:
+
+   ```sh
+   # Linux
+   grep -E '^(anon|file) ' /sys/fs/cgroup/$GROUP/memory.stat
+   # Kubernetes
+   kubectl exec $POD -- grep -E '^(anon|file) ' /sys/fs/cgroup/memory.stat
+   ```
+
+You should see: `anon` climbs while the load is steady. If not, this is the wrong room.
+
 **Cut here:** roll back; restarting only delays it.
 
 **The mechanism:** [the chapter](memory.md).
@@ -187,6 +275,18 @@ remove the cause. The graph as drawn has 113 loops, and cutting at
 **Confirm:** `df -h`, `df -i`, deleted files still open.
 
 **You have reached a root cause.**
+
+If you came here from the picker, check first.
+Run:
+
+   ```sh
+   # Linux
+   df -h; df -i
+   # Kubernetes
+   kubectl exec $POD -- sh -c 'df -h; df -i'
+   ```
+
+You should see: a filesystem near 100%, in bytes or inodes. If not, this is the wrong room.
 
 **Cut here:** delete or rotate, and cap what the writer may use.
 
@@ -198,6 +298,18 @@ remove the cause. The graph as drawn has 113 loops, and cutting at
 
 **You have reached a root cause.**
 
+If you came here from the picker, check first.
+Run:
+
+   ```sh
+   # Linux
+   cd /sys/fs/cgroup/$GROUP && grep . *.pressure cpu.stat memory.events pids.events
+   # Kubernetes
+   kubectl exec $POD -- sh -c 'cd /sys/fs/cgroup && grep . *.pressure cpu.stat memory.events pids.events'
+   ```
+
+You should see: `max` above 0 in `pids.events`. If not, this is the wrong room.
+
 **Cut here:** reap the children; restart the Pod to buy time.
 **It can backfire:** watch for [Cold starts](#cold-starts).
 
@@ -208,6 +320,18 @@ remove the cause. The graph as drawn has 113 loops, and cutting at
 **Confirm:** the count of `/proc/PID/fd` against `Max open files` in `/proc/PID/limits`.
 
 **You have reached a root cause.**
+
+If you came here from the picker, check first.
+Run:
+
+   ```sh
+   # Linux
+   ls /proc/$PID/fd | wc -l; grep 'open files' /proc/$PID/limits
+   # Kubernetes
+   kubectl exec $POD -- sh -c 'ls /proc/1/fd | wc -l; grep "open files" /proc/1/limits'
+   ```
+
+You should see: the count is close to the limit. If not, this is the wrong room.
 
 **Cut here:** close what is opened; restart the Pod to buy time.
 **It can backfire:** watch for [Cold starts](#cold-starts).
@@ -250,6 +374,18 @@ remove the cause. The graph as drawn has 113 loops, and cutting at
 
 **You have reached a root cause.**
 
+If you came here from the picker, check first.
+Run:
+
+   ```sh
+   # Linux
+   systemctl show -p NRestarts -p ActiveEnterTimestamp $UNIT
+   # Kubernetes
+   kubectl get pods -A -o wide
+   ```
+
+You should see: Pods on one node are `Unknown` or `Terminating`. If not, this is the wrong room.
+
 **Cut here:** replace the node; keep spare room for its Pods.
 
 **The mechanism:** [the chapter](leases.md).
@@ -260,8 +396,20 @@ remove the cause. The graph as drawn has 113 loops, and cutting at
 
 **You have reached a root cause.**
 
+If you came here from the picker, check first.
+Run:
+
+   ```sh
+   # Kubernetes only
+   kubectl get rs -n $NS --sort-by=.metadata.creationTimestamp
+   ```
+
+You should see: a new ReplicaSet from just before it began. If not, this is the wrong room.
+
 **Cut here:** `kubectl rollout undo`.
 **It can backfire:** watch for [Cold starts](#cold-starts).
+
+**Without Kubernetes:** the same after a package or unit file changes: compare the time of that change with when the trouble began.
 
 **The mechanism:** [the chapter](rollouts.md).
 
@@ -270,6 +418,16 @@ remove the cause. The graph as drawn has 113 loops, and cutting at
 **Confirm:** `openssl x509 -noout -enddate`.
 
 **You have reached a root cause.**
+
+If you came here from the picker, check first.
+Run:
+
+   ```sh
+   # Linux, with or without Kubernetes
+   openssl s_client -connect $HOST:443 </dev/null 2>/dev/null | openssl x509 -noout -enddate
+   ```
+
+You should see: `notAfter` is in the past. If not, this is the wrong room.
 
 **Cut here:** renew it, and check that the server reloaded it.
 
@@ -280,6 +438,18 @@ remove the cause. The graph as drawn has 113 loops, and cutting at
 **Confirm:** `401` or `403` naming a `system:serviceaccount:`, or `Permission denied` to a daemon's own user.
 
 **You have reached a root cause.**
+
+If you came here from the picker, check first.
+Run:
+
+   ```sh
+   # Linux
+   journalctl -u $UNIT -n 200
+   # Kubernetes
+   kubectl logs $POD --tail=200
+   ```
+
+You should see: `401`, `403` or `Permission denied` for the service's own account. If not, this is the wrong room.
 
 **Cut here:** restore its binding or file permissions; make the client reread a rotated token.
 
@@ -293,6 +463,18 @@ remove the cause. The graph as drawn has 113 loops, and cutting at
 
 **You have reached a root cause.**
 
+If you came here from the picker, check first.
+Run:
+
+   ```sh
+   # Linux
+   journalctl -u $UNIT -n 200
+   # Kubernetes
+   kubectl logs $POD --tail=200
+   ```
+
+You should see: `401`, `403` or `invalid API key` from somebody else's service. If not, this is the wrong room.
+
 **Cut here:** check the key or password that is actually sent, and its expiry; a Secret in an environment variable is read only when the container starts.
 
 **The mechanism:** [the chapter](api_requests.md).
@@ -302,6 +484,18 @@ remove the cause. The graph as drawn has 113 loops, and cutting at
 **Confirm:** small requests work, large ones hang.
 
 **You have reached a root cause.**
+
+If you came here from the picker, check first.
+Run:
+
+   ```sh
+   # Linux
+   journalctl -u $UNIT -n 200
+   # Kubernetes
+   kubectl logs $POD --tail=200
+   ```
+
+You should see: large transfers time out while small requests succeed. If not, this is the wrong room.
 
 **Cut here:** set one MTU along the path.
 
@@ -313,6 +507,10 @@ remove the cause. The graph as drawn has 113 loops, and cutting at
 
 **You have reached a root cause.**
 
+If you came here from the picker, check first.
+In your own metrics: requests per second at the front door and at each dependency, against what each can serve.
+You should see: front door requests rose first. If not, this is the wrong room.
+
 **Cut here:** shed load early; add replicas if the dependencies can take them.
 **It can backfire:** watch for [Overload](#overload).
 
@@ -323,6 +521,16 @@ remove the cause. The graph as drawn has 113 loops, and cutting at
 **Confirm:** a Pod stays `Pending` or is never created, and the events say why.
 
 **You have reached a root cause.**
+
+If you came here from the picker, check first.
+Run:
+
+   ```sh
+   # Kubernetes only
+   kubectl get events -n $NS --field-selector type=Warning
+   ```
+
+You should see: `FailedScheduling`, `exceeded quota`, or a sandbox that gets no IP address. If not, this is the wrong room.
 
 **Cut here:** raise the quota, add or free capacity, or widen the address range.
 

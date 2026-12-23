@@ -8,7 +8,7 @@ The links are judgement over mechanisms the book covers, not incident data.
 import json
 from itertools import combinations
 
-from evidence import COMMANDS, OWN, SIGNATURES, WITHOUT, evidence
+from evidence import CAUSE, COMMANDS, OWN, SIGNATURES, WITHOUT, evidence
 
 # id: (title, how to confirm it, what cuts it, what that fix can cause, effects)
 NODES = {
@@ -311,6 +311,17 @@ def jumps(node, key):
     return [(answer, deep) for k, answer, deep in SIGNATURES if k == key and deep in skipped]
 
 
+def own_check(node):
+    """For a reader the picker sent straight here, who has run nothing yet."""
+    key, answer = CAUSE[node]
+    lines = ["", "If you came here from the picker, check first."]
+    if key in OWN:
+        lines += [f"In your own metrics: {OWN[key]}."]
+    else:
+        lines += ["Run:", "", *command(key), ""]
+    return lines + [f"You should see: {answer}. If not, this is the wrong room."]
+
+
 def room(node, in_loop):
     title, check, fix, risk, _ = NODES[node]
     lines = [f"## {title}", "", f"**Confirm:** {check}.", ""]
@@ -324,7 +335,7 @@ def room(node, in_loop):
             lines += [f"   - {answer}: {link(cause)}" for answer, cause in answers]
             lines += [f"   - **skip ahead:** {answer}: {link(deep)}" for answer, deep in jumps(node, key)]
     else:
-        lines += ["**You have reached a root cause.**"]
+        lines += ["**You have reached a root cause.**", *own_check(node)]
     lines += ["", f"**Cut here:** {fix}."]
     if risk:
         lines += [f"**It can backfire:** watch for {link(risk)}."]
