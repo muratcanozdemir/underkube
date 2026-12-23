@@ -22,7 +22,7 @@ NODES = {
     "slow_disk": ("Slow disk or volume", "`io.pressure`; processes in state `D`",
                   "move the load off that volume, or get a faster one", None, "slow etcd_unhealthy"),
     "slow_dependency": ("Slow dependency", "the dependency's latency, measured by its caller",
-                        "a deadline and a circuit breaker on the calls", "errors", "slow"),
+                        "a deadline and a circuit breaker on the calls", "errors", "slow pool_empty"),
     "dns_loss": ("Lost DNS packets", "lookups that take 5 s; drop counters",
                  "find the drop; lower `ndots`, or cache on the node", None, "slow"),
     "packet_loss": ("Lost packets", "`TcpRetransSegs` in `nstat`; drop reasons",
@@ -50,7 +50,10 @@ NODES = {
     "mtu_mismatch": ("MTU mismatch", "small requests work, large ones hang",
                      "set one MTU along the path", None, "timeouts"),
     "traffic_spike": ("Traffic spike", "the request rate at the front door",
-                      "shed load early; add replicas if the dependencies can take them", "overload", "overload"),
+                      "shed load early; add replicas if the dependencies can take them", "overload", "overload pool_empty"),
+    "no_capacity": ("No capacity, quota or addresses left", "a Pod stays `Pending` or is never created, and the events say why",
+                    "raise the quota, add or free capacity, or widen the address range", None,
+                    "fewer_endpoints queue_grows"),
     # Control plane
     "etcd_unhealthy": ("etcd is slow or has no quorum", "`etcdctl endpoint status`; leader changes in its log",
                        "restore quorum; give it a disk of its own", None, "apiserver_down"),
@@ -63,11 +66,14 @@ NODES = {
                  "keep CoreDNS off the control plane nodes, with memory to spare", None, "errors"),
     # Effects
     "slow": ("Requests are slow", "latency up", "a deadline on every request", "errors",
-             "timeouts queue_grows probe_fail"),
+             "timeouts errors queue_grows probe_fail pool_empty"),
     "queue_grows": ("The queue grows", "queue length; `Recv-Q` in `ss -ltn`",
                     "bound the queue and refuse when it is full", "errors", "mem_growth timeouts"),
     "mem_growth": ("Memory grows with the backlog", "`anon` follows queue length",
                    "bound the queue", "errors", "oom node_mem_pressure etcd_unhealthy"),
+    "pool_empty": ("Connection pool empty", "callers wait for a connection while the count in use sits at the maximum",
+                   "a deadline for getting a connection, and a pool for each kind of caller", "errors",
+                   "timeouts errors"),
     "timeouts": ("Calls time out", "timeout errors in the callers", "pass the deadline down and drop abandoned work",
                  None, "retries errors"),
     "connect_fail": ("Connections fail", "refused, reset or timed out at connect", "reuse connections and back off",
@@ -82,12 +88,12 @@ NODES = {
                 "retry at one layer, with backoff, jitter and a budget", "errors", "overload"),
     "overload": ("Overload", "offered load above capacity; useful work falling",
                  "shed load at the entrance; let the queue drain, then readmit slowly", "errors",
-                 "slow cpu_contention conntrack_full port_exhaustion"),
+                 "slow errors cpu_contention conntrack_full port_exhaustion"),
     "probe_fail": ("Probes fail", "`Unhealthy` in `kubectl describe pod`",
                    "loosen the liveness probe, so that slow is not treated as dead", None,
                    "fewer_endpoints restart"),
     "restart": ("Containers restart", "restart count; `lastState`", "read `logs --previous` and stop what kills it",
-                None, "fewer_endpoints cold_start etcd_unhealthy"),
+                None, "fewer_endpoints cold_start etcd_unhealthy dns_down"),
     "cold_start": ("Cold starts", "new Pods slow only at first", "a startup probe; bring replicas back gradually",
                    None, "slow"),
     "oom": ("OOM kill", "`OOMKilled`; `oom_kill` in `memory.events`", "raise the memory limit",
@@ -136,6 +142,7 @@ TAGS = {
         "disk": "Disk is full or writes fail",
         "fork": "Processes or threads will not start",
         "backlog": "A backlog is growing",
+        "pending": "Pods stay Pending or are not created",
     },
     "History": {
         "deploy": "Began with a deploy or a change",
@@ -166,6 +173,7 @@ SIGNS = {node: tags.split() for node, tags in {
     "cert_expiry": "tls errors",
     "mtu_mismatch": "large timeout",
     "traffic_spike": "traffic slow cpu_high",
+    "no_capacity": "pending unready",
     "etcd_unhealthy": "api slow",
     "apiserver_down": "api",
     "controllers_stop": "stuck",
@@ -173,6 +181,7 @@ SIGNS = {node: tags.split() for node, tags in {
     "slow": "slow",
     "queue_grows": "slow backlog",
     "mem_growth": "memory backlog",
+    "pool_empty": "timeout errors cpu_low",
     "timeouts": "timeout",
     "connect_fail": "connect",
     "errors": "errors",
@@ -249,9 +258,9 @@ CHAPTERS = {
     "pids.md": "pid_leak fork_fail", "dns.md": "dns_loss dns_down", "packet_loss.md": "packet_loss",
     "services.md": "conntrack_full fewer_endpoints", "tcp.md": "port_exhaustion fd_leak queue_grows",
     "leases.md": "node_loss", "rollouts.md": "bad_rollout probe_fail", "tls.md": "cert_expiry",
-    "mtu.md": "mtu_mismatch", "retries.md": "slow_dependency timeouts retries overload traffic_spike",
+    "mtu.md": "mtu_mismatch", "retries.md": "slow_dependency timeouts retries overload traffic_spike pool_empty",
     "connections.md": "connect_fail", "http_errors.md": "errors", "restarts.md": "restart cold_start",
-    "eviction.md": "node_mem_pressure node_disk_pressure eviction", "scheduling.md": "reschedule",
+    "eviction.md": "node_mem_pressure node_disk_pressure eviction", "scheduling.md": "reschedule no_capacity",
     "watches.md": "apiserver_down", "reconciliation.md": "controllers_stop", "pressure.md": "slow",
     "runqueue.md": "", "qos.md": "",
 }
@@ -358,8 +367,8 @@ Without the picker, start from the nearest symptom:
 ## Before you fix anything
 
 A chain that has closed into a loop holds itself up. Cut the loop first, then
-remove the cause. The graph has {len(loops())} loops, and cutting at
-{len(fewest_cuts())} places breaks all of them:
+remove the cause. The graph as drawn has {len(loops())} loops, and cutting at
+{len(fewest_cuts())} places breaks all of them; a real system may have others:
 {", ".join(link(node) for node in fewest_cuts())}.
 """
     tail = """## Change one thing
