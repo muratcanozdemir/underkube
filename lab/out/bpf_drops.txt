@@ -1,0 +1,17 @@
+== to a port where nothing listens ==
+sent 5 datagrams to port 9999, and heard no complaint
+NO_SOCKET: 5
+SOCKET_RCVBUFF: 0
+NETFILTER_DROP: 0
+
+== to a program that does not keep up ==
+sent 10 datagrams to port 7000, and heard no complaint
+NO_SOCKET: 0
+SOCKET_RCVBUFF: 9
+NETFILTER_DROP: 0
+
+== into the node's firewall ==
+sent 5 datagrams to port 7000, and heard no complaint
+NO_SOCKET: 0
+SOCKET_RCVBUFF: 0
+NETFILTER_DROP: 5

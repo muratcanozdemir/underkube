@@ -13,7 +13,23 @@ const everywhere = [
 const conntrack = [[/^tcp 6 \d+/, "tcp 6 T"], [/\b([sd]port)=\d{4,}\b(?<!=8080)/g, "$1=P"]];
 const namespaces = [[/:\[\d+\]/g, ":[N]"]];
 
+// Run-queue latency: how long the work and each wait took depends on the machine.
+// That there were no long waits, or some, does not.
+const runqueue = [
+  [/took [\d.]+ s$/, "took N s"],
+  [/^waited for a CPU: .*/, "waited for a CPU: N"],
+  [/^(waits under 1 ms|waits of 1 to 20 ms): \d+$/, "$1: N"],
+  [/^(waits over 20 ms): [1-9]\d*$/, "$1: N"],
+  [/^(nr_periods|nr_throttled) \d+$/, "$1 N"],
+];
+
 const rules = {
+  "lab/bpf_runqlat": runqueue,
+  // How often TCP tries again, and when it gets through, depends on the kernel's
+  // timeouts.
+  "lab/bpf_retransmits": [[/after \d+ s$/, "after N s"], [/sent again \d+ times/, "sent again N times"]],
+  // How many datagrams fit into the smallest buffer depends on the kernel.
+  "lab/bpf_drops": [[/^(SOCKET_RCVBUFF): [1-9]\d*$/, "$1: N"]],
   "lab/cpu": [
     [/[\d.]+ CPU-seconds in/, "N CPU-seconds in"], [/pause \d+ ms/, "pause N ms"],
     [/^(usage_usec|nr_periods|nr_throttled|throttled_usec) \d+$/, "$1 N"], [/^([ab]): [\d.]+/, "$1: N"],
@@ -32,6 +48,7 @@ const rules = {
   "lab/tls": [[/-attime \d+/, "-attime T"]],
   "k8s/api": [[/version: 1 \(\d+\)/, "version: 1 (N)"], [/_[0-9a-f-]{36}/, "_UUID"]],
   "k8s/bpf_nodes": [[/10\.244\.\d+\.\d+/g, "POD"], [/172\.\d+\.\d+\.\d+/, "NODE"], [/veth[0-9a-f]{8}/, "vethX"]],
+  "k8s/bpf_runqlat": runqueue,
   "k8s/bpf_service": [[/10\.96\.\d+\.\d+/, "CLUSTERIP"], [/10\.244\.0\.\d+/g, "POD"]],
   "k8s/configmap": [[/took \d+ s/, "took N s"], [/\.\.\d{4}_[\d_]+\.\d+/g, "..STAMP"]],
   // Which restart is caught waiting is chance, and the delay grows with it.

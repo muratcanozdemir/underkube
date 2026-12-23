@@ -47,6 +47,11 @@
 - [TLS](tls.md)
 - [502, 503 and 504](http_errors.md)
 
+# Measuring it yourself
+
+- [Waiting for a CPU](runqueue.md)
+- [Lost packets](packet_loss.md)
+
 # The control plane
 
 - [Reconciliation](reconciliation.md)

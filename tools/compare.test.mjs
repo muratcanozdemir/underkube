@@ -33,3 +33,15 @@ test("a fixed port that changes is noticed", () => {
   const got = saved("lab/services").replace("dport=80 ", "dport=81 ");
   assert.notDeepEqual(agree("lab/services", got).missing, []);
 });
+
+test("run-queue timings may differ, but not whether there were long waits", () => {
+  const got = saved("lab/bpf_runqlat").replaceAll(/\d+ ms in all, \d+ ms/g, "1 ms in all, 1 ms").replaceAll(/took [\d.]+ s/g, "took 9.9 s");
+  assert.deepEqual(agree("lab/bpf_runqlat", got), { missing: [], extra: [] });
+  const throttled = saved("lab/bpf_runqlat").replace(/waits over 20 ms: [1-9]\d*/, "waits over 20 ms: 0");
+  assert.deepEqual(agree("lab/bpf_runqlat", throttled).extra, ["waits over 20 ms: 0"]);
+});
+
+test("a drop that is no longer counted is noticed", () => {
+  const got = saved("lab/bpf_drops").replace(/SOCKET_RCVBUFF: [1-9]\d*/, "SOCKET_RCVBUFF: 0");
+  assert.deepEqual(agree("lab/bpf_drops", got).extra, ["SOCKET_RCVBUFF: 0"]);
+});
