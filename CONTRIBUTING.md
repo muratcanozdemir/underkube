@@ -23,3 +23,33 @@
 `make test` runs the Python examples in the pages and checks every include and
 link. Before publishing output, check it for names from your own machine or
 network.
+
+# Scope
+
+The book teaches Kubernetes from the Linux kernel upwards, so that a reader can
+diagnose a failure they have never seen.
+
+## In scope
+
+- A mechanism, check or shortcut shown in plain Linux first, then Kubernetes.
+- Output printed by the scripts, never typed.
+- The whole chain: symptom, abstraction, primitive, evidence, failure mode.
+- Experiments the reader can run, with one thing to change and predict.
+- Models and eBPF programs small enough to read.
+- Ways in from a symptom, where a command tells the reader whether each link
+  applies.
+
+## Out of scope
+
+- A Kubernetes troubleshooting site. The runbook serves the explanation.
+- Extra steps in a runbook walk where a shorter link exists.
+- Debugging the reader's own credentials: "your API key is wrong" is enough.
+  Service accounts that Kubernetes or Linux owns are in scope.
+- Metrics and tracing systems, and the internals of particular CNI plugins,
+  service meshes and CSI drivers.
+- YAML recipes and best-practice checklists.
+- A backend, accounts or hosted clusters: the demos are static files.
+- A runbook room for every postmortem. Postmortems test the chains.
+
+A new room must name a Linux or distributed-systems primitive and show
+evidence for it.
