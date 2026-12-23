@@ -40,6 +40,13 @@ class CascadeTest(unittest.TestCase):
         for key, _ in list(CAUSE.values()) + list(LINK.values()):
             self.assertIn(key, COMMANDS.keys() | OWN.keys())
 
+    def test_every_room_has_something_to_run(self):
+        rooms = page().split("\n## ")
+        for node in GRAPH:
+            title = NODES[node][0]
+            room = next(r for r in rooms if r.startswith(title + "\n"))
+            self.assertTrue("```sh" in room or "In your own metrics" in room, title)
+
     def test_signatures_name_commands_and_rooms(self):
         for key, _, node in SIGNATURES:
             self.assertIn(key, COMMANDS)
