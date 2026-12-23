@@ -67,6 +67,7 @@
 # Failure
 
 - [Retries and cascading failure](retries.md)
+- [Runbook: choose your own outage](runbook.md)
 - [Principles](principles.md)
 
 ---

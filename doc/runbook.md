@@ -1,0 +1,1084 @@
+# Runbook: choose your own outage
+
+<!-- Made by src/cascade.py. Edit that, not this page. -->
+
+**Symptom:** something is wrong, and it is not clear where it began.
+
+First tick what you can see, to find the room you are probably in. Then, in
+that room, run the check and follow the line that matches until you reach a
+root cause. On the way, each room says how to cut the chain there. Set
+`$PID`, `$POD` and the like first. Each check is plain Linux, then the way to
+reach the same thing in Kubernetes. Inside a container you need `sh`, `grep`,
+`curl`, `ss` or `getent`; if yours has none, use `kubectl debug`. The links
+and tags are judgement, not incident data.
+
+## Where are you?
+
+<div id="finder">
+<fieldset><legend>Requests</legend>
+<label><input type="checkbox" value="slow"> Requests are slow</label>
+<label><input type="checkbox" value="steps"> Delays come in steps of seconds</label>
+<label><input type="checkbox" value="large"> Only large requests hang</label>
+<label><input type="checkbox" value="timeout"> Calls time out</label>
+<label><input type="checkbox" value="connect"> Connections are refused or reset</label>
+<label><input type="checkbox" value="errors"> Errors or 5xx responses</label>
+<label><input type="checkbox" value="tls"> Certificate errors</label>
+</fieldset>
+<fieldset><legend>Control plane</legend>
+<label><input type="checkbox" value="api"> kubectl or the API fails</label>
+<label><input type="checkbox" value="stuck"> Changes and scheduled jobs take no effect</label>
+<label><input type="checkbox" value="names"> Names do not resolve</label>
+</fieldset>
+<fieldset><legend>Pods and nodes</legend>
+<label><input type="checkbox" value="restarts"> Containers keep restarting</label>
+<label><input type="checkbox" value="oomkilled"> Something says OOMKilled</label>
+<label><input type="checkbox" value="unready"> Pods are not ready</label>
+<label><input type="checkbox" value="new"> Pods were just created or moved</label>
+<label><input type="checkbox" value="evicted"> Pods are Evicted</label>
+<label><input type="checkbox" value="node_down"> A node is NotReady</label>
+<label><input type="checkbox" value="pressure"> A node reports pressure</label>
+</fieldset>
+<fieldset><legend>Resources</legend>
+<label><input type="checkbox" value="cpu_high"> CPU is busy</label>
+<label><input type="checkbox" value="cpu_low"> Slow although CPU use looks low</label>
+<label><input type="checkbox" value="memory"> Memory is climbing</label>
+<label><input type="checkbox" value="disk"> Disk is full or writes fail</label>
+<label><input type="checkbox" value="fork"> Processes or threads will not start</label>
+<label><input type="checkbox" value="backlog"> A backlog is growing</label>
+</fieldset>
+<fieldset><legend>History</legend>
+<label><input type="checkbox" value="deploy"> Began with a deploy or a change</label>
+<label><input type="checkbox" value="traffic"> Began with more traffic</label>
+<label><input type="checkbox" value="gradual"> Built up over hours or days</label>
+<label><input type="checkbox" value="amplified"> A dependency gets far more calls than the front door</label>
+<label><input type="checkbox" value="persists"> Still broken after the trigger ended</label>
+</fieldset>
+<button type="button">Clear</button>
+<div aria-live="polite"></div>
+<script type="application/json">[["cpu-limit-too-low", "CPU limit too low", ["slow", "cpu_low"], false], ["not-enough-cpu-on-the-node", "Not enough CPU on the node", ["slow", "cpu_high"], true], ["stalls-in-memory-reclaim", "Stalls in memory reclaim", ["slow", "cpu_low", "memory"], false], ["slow-disk-or-volume", "Slow disk or volume", ["slow", "cpu_low", "disk"], false], ["slow-dependency", "Slow dependency", ["slow", "timeout", "cpu_low"], false], ["lost-dns-packets", "Lost DNS packets", ["slow", "steps", "timeout"], false], ["lost-packets", "Lost packets", ["slow", "steps"], false], ["lock-or-garbage-collection-pauses", "Lock or garbage collection pauses", ["slow", "cpu_high", "memory"], false], ["memory-leak", "Memory leak", ["memory", "gradual", "oomkilled", "restarts"], false], ["disk-filling-up", "Disk filling up", ["disk", "gradual"], false], ["process-or-thread-leak", "Process or thread leak", ["fork", "gradual"], false], ["file-descriptor-leak", "File descriptor leak", ["connect", "gradual"], false], ["connection-tracking-table-full", "Connection tracking table full", ["connect", "timeout", "traffic"], true], ["out-of-source-ports", "Out of source ports", ["connect", "traffic"], true], ["node-lost", "Node lost", ["node_down", "unready", "new"], false], ["bad-rollout", "Bad rollout", ["errors", "deploy", "unready"], false], ["expired-certificate", "Expired certificate", ["tls", "errors"], false], ["mtu-mismatch", "MTU mismatch", ["large", "timeout"], false], ["traffic-spike", "Traffic spike", ["traffic", "slow", "cpu_high"], false], ["etcd-is-slow-or-has-no-quorum", "etcd is slow or has no quorum", ["api", "slow"], true], ["the-api-server-is-down-or-overloaded", "The API server is down or overloaded", ["api"], true], ["reconciliation-stops", "Reconciliation stops", ["stuck"], true], ["cluster-dns-is-down", "Cluster DNS is down", ["names", "errors"], true], ["requests-are-slow", "Requests are slow", ["slow"], true], ["the-queue-grows", "The queue grows", ["slow", "backlog"], true], ["memory-grows-with-the-backlog", "Memory grows with the backlog", ["memory", "backlog"], true], ["calls-time-out", "Calls time out", ["timeout"], true], ["connections-fail", "Connections fail", ["connect"], true], ["errors", "Errors", ["errors"], true], ["writes-fail", "Writes fail", ["disk", "errors"], true], ["fork-fails", "fork fails", ["fork"], true], ["retries", "Retries", ["amplified", "timeout", "errors"], true], ["overload", "Overload", ["slow", "cpu_high", "persists", "amplified"], true], ["probes-fail", "Probes fail", ["unready"], true], ["containers-restart", "Containers restart", ["restarts"], true], ["cold-starts", "Cold starts", ["new", "slow"], true], ["oom-kill", "OOM kill", ["oomkilled", "restarts"], true], ["fewer-ready-replicas", "Fewer ready replicas", ["unready", "errors"], true], ["node-short-of-memory", "Node short of memory", ["pressure", "memory"], true], ["node-short-of-disk", "Node short of disk", ["pressure", "disk"], true], ["pods-are-evicted", "Pods are evicted", ["evicted"], true], ["pods-move-to-other-nodes", "Pods move to other nodes", ["new", "evicted"], true]]</script>
+</div>
+
+Without the picker, start from the nearest symptom:
+
+[Not enough CPU on the node](#not-enough-cpu-on-the-node), [Connection tracking table full](#connection-tracking-table-full), [Out of source ports](#out-of-source-ports), [etcd is slow or has no quorum](#etcd-is-slow-or-has-no-quorum), [The API server is down or overloaded](#the-api-server-is-down-or-overloaded), [Reconciliation stops](#reconciliation-stops), [Cluster DNS is down](#cluster-dns-is-down), [Requests are slow](#requests-are-slow), [The queue grows](#the-queue-grows), [Memory grows with the backlog](#memory-grows-with-the-backlog), [Calls time out](#calls-time-out), [Connections fail](#connections-fail), [Errors](#errors), [Writes fail](#writes-fail), [fork fails](#fork-fails), [Retries](#retries), [Overload](#overload), [Probes fail](#probes-fail), [Containers restart](#containers-restart), [Cold starts](#cold-starts), [OOM kill](#oom-kill), [Fewer ready replicas](#fewer-ready-replicas), [Node short of memory](#node-short-of-memory), [Node short of disk](#node-short-of-disk), [Pods are evicted](#pods-are-evicted), [Pods move to other nodes](#pods-move-to-other-nodes).
+
+## Before you fix anything
+
+A chain that has closed into a loop holds itself up. Cut the loop first, then
+remove the cause. The graph has 90 loops, and cutting at
+3 places breaks all of them:
+[Cold starts](#cold-starts), [Pods are evicted](#pods-are-evicted), [Overload](#overload).
+
+## CPU limit too low
+
+**Confirm:** `nr_throttled` rising in the cgroup's `cpu.stat`.
+
+**You have reached a root cause.**
+
+**Cut here:** raise or remove the CPU limit.
+**It can backfire:** watch for [Not enough CPU on the node](#not-enough-cpu-on-the-node).
+
+**The mechanism:** [the chapter](cpu.md).
+
+## Not enough CPU on the node
+
+**Confirm:** `some` in `cpu.pressure`; run-queue latency.
+
+**Why is this happening?** Run these in order, and follow the first answer that fits. Causes that can feed themselves come first.
+
+1. Run:
+
+   ```sh
+   # Linux
+   cd /sys/fs/cgroup/$GROUP && grep . *.pressure cpu.stat memory.events pids.events
+   # Kubernetes
+   kubectl exec $POD -- sh -c 'cd /sys/fs/cgroup && grep . *.pressure cpu.stat memory.events pids.events'
+   ```
+
+   - `cpu.pressure` rose after the request rate did: [Overload](#overload)
+   - **skip ahead:** `nr_throttled` rises between two runs: [CPU limit too low](#cpu-limit-too-low)
+   - **skip ahead:** `max` above 0 in `pids.events`: [Process or thread leak](#process-or-thread-leak)
+   - **skip ahead:** `oom_kill` rises in `memory.events`: [OOM kill](#oom-kill)
+
+**Cut here:** raise requests, or move work off the node.
+
+**The mechanism:** [the chapter](cpu.md).
+
+*This is on a feedback loop. Removing what started it may not stop it.*
+
+## Stalls in memory reclaim
+
+**Confirm:** `memory.pressure`; `high` rising in `memory.events`.
+
+**You have reached a root cause.**
+
+**Cut here:** raise the memory limit or shrink the working set.
+**It can backfire:** watch for [Node short of memory](#node-short-of-memory).
+
+**The mechanism:** [the chapter](memory.md).
+
+## Slow disk or volume
+
+**Confirm:** `io.pressure`; processes in state `D`.
+
+**You have reached a root cause.**
+
+**Cut here:** move the load off that volume, or get a faster one.
+
+**The mechanism:** [the chapter](storage.md).
+
+## Slow dependency
+
+**Confirm:** the dependency's latency, measured by its caller.
+
+**You have reached a root cause.**
+
+**Cut here:** a deadline and a circuit breaker on the calls.
+**It can backfire:** watch for [Errors](#errors).
+
+**The mechanism:** [the chapter](retries.md).
+
+## Lost DNS packets
+
+**Confirm:** lookups that take 5 s; drop counters.
+
+**You have reached a root cause.**
+
+**Cut here:** find the drop; lower `ndots`, or cache on the node.
+
+**The mechanism:** [the chapter](dns.md).
+
+## Lost packets
+
+**Confirm:** `TcpRetransSegs` in `nstat`; drop reasons.
+
+**You have reached a root cause.**
+
+**Cut here:** fix what the drop reason names.
+
+**The mechanism:** [the chapter](packet_loss.md).
+
+## Lock or garbage collection pauses
+
+**Confirm:** a profile or the runtime's GC log, CPU not throttled.
+
+**You have reached a root cause.**
+
+**Cut here:** fix the code or give the runtime more memory.
+**It can backfire:** watch for [Node short of memory](#node-short-of-memory).
+
+**The mechanism:** [the chapter](memory.md).
+
+## Memory leak
+
+**Confirm:** `anon` in `memory.stat` rising at a steady load.
+
+**You have reached a root cause.**
+
+**Cut here:** roll back; restarting only delays it.
+
+**The mechanism:** [the chapter](memory.md).
+
+## Disk filling up
+
+**Confirm:** `df -h`, `df -i`, deleted files still open.
+
+**You have reached a root cause.**
+
+**Cut here:** delete or rotate, and cap what the writer may use.
+
+**The mechanism:** [the chapter](disk_full.md).
+
+## Process or thread leak
+
+**Confirm:** `max` rising in `pids.events`.
+
+**You have reached a root cause.**
+
+**Cut here:** reap the children; restart the Pod to buy time.
+**It can backfire:** watch for [Cold starts](#cold-starts).
+
+**The mechanism:** [the chapter](pids.md).
+
+## File descriptor leak
+
+**Confirm:** the count of `/proc/PID/fd` against `Max open files` in `/proc/PID/limits`.
+
+**You have reached a root cause.**
+
+**Cut here:** close what is opened; restart the Pod to buy time.
+**It can backfire:** watch for [Cold starts](#cold-starts).
+
+**The mechanism:** [the chapter](tcp.md).
+
+## Connection tracking table full
+
+**Confirm:** `nf_conntrack: table full` in the kernel log.
+
+**Why is this happening?** Run these in order, and follow the first answer that fits. Causes that can feed themselves come first.
+
+1. In your own metrics: requests per second at the front door and at each dependency, against what each can serve.
+   - offered load is above capacity: [Overload](#overload)
+
+**Cut here:** reuse connections; raise `nf_conntrack_max`.
+
+**The mechanism:** [the chapter](services.md).
+
+*This is on a feedback loop. Removing what started it may not stop it.*
+
+## Out of source ports
+
+**Confirm:** `Cannot assign requested address`; many `TIME_WAIT`.
+
+**Why is this happening?** Run these in order, and follow the first answer that fits. Causes that can feed themselves come first.
+
+1. In your own metrics: requests per second at the front door and at each dependency, against what each can serve.
+   - offered load is above capacity: [Overload](#overload)
+
+**Cut here:** reuse connections.
+
+**The mechanism:** [the chapter](tcp.md).
+
+*This is on a feedback loop. Removing what started it may not stop it.*
+
+## Node lost
+
+**Confirm:** the node is `NotReady` and its Lease is stale.
+
+**You have reached a root cause.**
+
+**Cut here:** replace the node; keep spare room for its Pods.
+
+**The mechanism:** [the chapter](leases.md).
+
+## Bad rollout
+
+**Confirm:** errors begin with the new ReplicaSet.
+
+**You have reached a root cause.**
+
+**Cut here:** `kubectl rollout undo`.
+**It can backfire:** watch for [Cold starts](#cold-starts).
+
+**The mechanism:** [the chapter](rollouts.md).
+
+## Expired certificate
+
+**Confirm:** `openssl x509 -noout -enddate`.
+
+**You have reached a root cause.**
+
+**Cut here:** renew it, and check that the server reloaded it.
+
+**The mechanism:** [the chapter](tls.md).
+
+## MTU mismatch
+
+**Confirm:** small requests work, large ones hang.
+
+**You have reached a root cause.**
+
+**Cut here:** set one MTU along the path.
+
+**The mechanism:** [the chapter](mtu.md).
+
+## Traffic spike
+
+**Confirm:** the request rate at the front door.
+
+**You have reached a root cause.**
+
+**Cut here:** shed load early; add replicas if the dependencies can take them.
+**It can backfire:** watch for [Overload](#overload).
+
+**The mechanism:** [the chapter](retries.md).
+
+## etcd is slow or has no quorum
+
+**Confirm:** `etcdctl endpoint status`; leader changes in its log.
+
+**Why is this happening?** Run these in order, and follow the first answer that fits. Causes that can feed themselves come first.
+
+1. Run:
+
+   ```sh
+   # Linux, with or without Kubernetes
+   dmesg -T | grep -E 'conntrack|Out of memory|I/O error|blocked for more than'
+   ```
+
+   - `Out of memory` naming `etcd`: [Memory grows with the backlog](#memory-grows-with-the-backlog)
+   - **skip ahead:** `nf_conntrack: table full`: [Connection tracking table full](#connection-tracking-table-full)
+2. Run:
+
+   ```sh
+   # Kubernetes, on a control plane node only
+   crictl ps -a --name 'etcd|kube-apiserver'
+   ```
+
+   - `etcd` shows restarts in its `ATTEMPT` column: [Containers restart](#containers-restart)
+3. Run:
+
+   ```sh
+   # Linux
+   journalctl -u etcd | grep -E 'took too long|slow fdatasync|leader' | tail
+   # Kubernetes, on a control plane node
+   crictl logs $(crictl ps -a -q --name etcd | head -1) 2>&1 | grep -E 'took too long|slow fdatasync|leader' | tail
+   ```
+
+   - `slow fdatasync`: [Slow disk or volume](#slow-disk-or-volume)
+   - leader changes without `slow fdatasync`: [Lost packets](#lost-packets)
+
+**Cut here:** restore quorum; give it a disk of its own.
+
+**The mechanism:** [the chapter](storage.md).
+
+*This is on a feedback loop. Removing what started it may not stop it.*
+
+## The API server is down or overloaded
+
+**Confirm:** `kubectl get --raw='/readyz?verbose'`.
+
+**Why is this happening?** Run these in order, and follow the first answer that fits. Causes that can feed themselves come first.
+
+1. Run:
+
+   ```sh
+   # Linux
+   journalctl -u etcd | grep -E 'took too long|slow fdatasync|leader' | tail
+   # Kubernetes, on a control plane node
+   crictl logs $(crictl ps -a -q --name etcd | head -1) 2>&1 | grep -E 'took too long|slow fdatasync|leader' | tail
+   ```
+
+   - `took too long`, `slow fdatasync` or repeated leader changes: [etcd is slow or has no quorum](#etcd-is-slow-or-has-no-quorum)
+2. Run:
+
+   ```sh
+   # Kubernetes, on a control plane node only
+   crictl ps -a --name 'etcd|kube-apiserver'
+   ```
+
+   - you cannot reach the node, or nothing on it runs: [Node lost](#node-lost)
+3. Run:
+
+   ```sh
+   # Kubernetes, on a control plane node only
+   crictl logs $(crictl ps -a -q --name kube-apiserver | head -1) 2>&1 | tail -50
+   ```
+
+   - a flood of requests from something just deployed: [Bad rollout](#bad-rollout)
+
+**Cut here:** stop the client that floods it; then bring it back.
+
+**Without Kubernetes:** there is none. Running processes carry on there too, but nothing replaces them.
+
+**The mechanism:** [the chapter](watches.md).
+
+*This is on a feedback loop. Removing what started it may not stop it.*
+
+## Reconciliation stops
+
+**Confirm:** a stale `renewTime` on the controller manager's Lease.
+
+**Why is this happening?** Run these in order, and follow the first answer that fits. Causes that can feed themselves come first.
+
+1. Run:
+
+   ```sh
+   # Kubernetes, on a control plane node only
+   crictl ps -a --name 'etcd|kube-apiserver'
+   ```
+
+   - `kube-apiserver` is not `Running`, or keeps restarting: [The API server is down or overloaded](#the-api-server-is-down-or-overloaded)
+2. Run:
+
+   ```sh
+   # Linux
+   openssl x509 -noout -enddate -in $CERT
+   # Kubernetes, on a control plane node
+   kubeadm certs check-expiration
+   ```
+
+   - a certificate shows `<invalid>` residual time: [Expired certificate](#expired-certificate)
+
+**Cut here:** find why it cannot reach the API server, and restart it.
+
+**Without Kubernetes:** the nearest thing is a supervisor or configuration management that has stopped.
+
+**The mechanism:** [the chapter](reconciliation.md).
+
+*This is on a feedback loop. Removing what started it may not stop it.*
+
+## Cluster DNS is down
+
+**Confirm:** `nslookup kubernetes.default` fails in a Pod.
+
+**Why is this happening?** Run these in order, and follow the first answer that fits. Causes that can feed themselves come first.
+
+1. Run:
+
+   ```sh
+   # Kubernetes, on a control plane node only
+   crictl logs $(crictl ps -a -q --name kube-apiserver | head -1) 2>&1 | tail -50
+   ```
+
+   - the API server went down before lookups failed: [The API server is down or overloaded](#the-api-server-is-down-or-overloaded)
+
+**Cut here:** keep CoreDNS off the control plane nodes, with memory to spare.
+
+**Without Kubernetes:** your resolver is down.
+
+**The mechanism:** [the chapter](dns.md).
+
+*This is on a feedback loop. Removing what started it may not stop it.*
+
+## Requests are slow
+
+**Confirm:** latency up.
+
+**Why is this happening?** Run these in order, and follow the first answer that fits. Causes that can feed themselves come first.
+
+1. Run:
+
+   ```sh
+   # Linux
+   cd /sys/fs/cgroup/$GROUP && grep . *.pressure cpu.stat memory.events pids.events
+   # Kubernetes
+   kubectl exec $POD -- sh -c 'cd /sys/fs/cgroup && grep . *.pressure cpu.stat memory.events pids.events'
+   ```
+
+   - `nr_throttled` rises between two runs: [CPU limit too low](#cpu-limit-too-low)
+   - `cpu.pressure` is high and `nr_throttled` does not move: [Not enough CPU on the node](#not-enough-cpu-on-the-node)
+   - `memory.pressure` is high, or `high` rises in `memory.events`: [Stalls in memory reclaim](#stalls-in-memory-reclaim)
+   - `io.pressure` is high: [Slow disk or volume](#slow-disk-or-volume)
+   - **skip ahead:** `max` above 0 in `pids.events`: [Process or thread leak](#process-or-thread-leak)
+   - **skip ahead:** `oom_kill` rises in `memory.events`: [OOM kill](#oom-kill)
+2. Run:
+
+   ```sh
+   # Linux
+   systemctl show -p NRestarts -p ActiveEnterTimestamp $UNIT
+   # Kubernetes
+   kubectl get pods -A -o wide
+   ```
+
+   - the slow Pods are the young ones: [Cold starts](#cold-starts)
+3. In your own metrics: requests per second at the front door and at each dependency, against what each can serve.
+   - offered load is above capacity: [Overload](#overload)
+4. Run:
+
+   ```sh
+   # Linux
+   curl -s -o /dev/null -w '%{time_connect} %{time_total}\n' $URL
+   # Kubernetes
+   kubectl exec $POD -- curl -s -o /dev/null -w '%{time_connect} %{time_total}\n' $URL
+   ```
+
+   - with `$URL` on the dependency, most of the total comes after connecting: [Slow dependency](#slow-dependency)
+5. Run:
+
+   ```sh
+   # Linux
+   time getent hosts $NAME
+   # Kubernetes
+   time kubectl exec $POD -- getent hosts kubernetes.default.svc.cluster.local
+   ```
+
+   - some lookups take about 5 s: [Lost DNS packets](#lost-dns-packets)
+6. Run:
+
+   ```sh
+   # Linux
+   grep -E '^(Tcp|Udp):' /proc/net/snmp
+   # Kubernetes
+   kubectl exec $POD -- grep -E '^(Tcp|Udp):' /proc/net/snmp
+   ```
+
+   - `RetransSegs` climbs between two runs: [Lost packets](#lost-packets)
+7. In your own metrics: the runtime's GC log or a profile.
+   - long pauses while CPU is not throttled: [Lock or garbage collection pauses](#lock-or-garbage-collection-pauses)
+
+**Cut here:** a deadline on every request.
+**It can backfire:** watch for [Errors](#errors).
+
+**The mechanism:** [the chapter](pressure.md).
+
+*This is on a feedback loop. Removing what started it may not stop it.*
+
+## The queue grows
+
+**Confirm:** queue length; `Recv-Q` in `ss -ltn`.
+
+**Why is this happening?** Run these in order, and follow the first answer that fits. Causes that can feed themselves come first.
+
+1. Run:
+
+   ```sh
+   # Linux
+   curl -s -o /dev/null -w '%{time_connect} %{time_total}\n' $URL
+   # Kubernetes
+   kubectl exec $POD -- curl -s -o /dev/null -w '%{time_connect} %{time_total}\n' $URL
+   ```
+
+   - the total is far above its usual value: [Requests are slow](#requests-are-slow)
+
+**Cut here:** bound the queue and refuse when it is full.
+**It can backfire:** watch for [Errors](#errors).
+
+**The mechanism:** [the chapter](tcp.md).
+
+*This is on a feedback loop. Removing what started it may not stop it.*
+
+## Memory grows with the backlog
+
+**Confirm:** `anon` follows queue length.
+
+**Why is this happening?** Run these in order, and follow the first answer that fits. Causes that can feed themselves come first.
+
+1. Run:
+
+   ```sh
+   # Linux
+   ss -ltn
+   # Kubernetes
+   kubectl exec $POD -- ss -ltn
+   ```
+
+   - `Recv-Q` on the listening socket stays above 0: [The queue grows](#the-queue-grows)
+
+**Cut here:** bound the queue.
+**It can backfire:** watch for [Errors](#errors).
+
+**The mechanism:** [the chapter](memory.md).
+
+*This is on a feedback loop. Removing what started it may not stop it.*
+
+## Calls time out
+
+**Confirm:** timeout errors in the callers.
+
+**Why is this happening?** Run these in order, and follow the first answer that fits. Causes that can feed themselves come first.
+
+1. Run:
+
+   ```sh
+   # Linux
+   curl -s -o /dev/null -w '%{time_connect} %{time_total}\n' $URL
+   # Kubernetes
+   kubectl exec $POD -- curl -s -o /dev/null -w '%{time_connect} %{time_total}\n' $URL
+   ```
+
+   - the total is far above its usual value: [Requests are slow](#requests-are-slow)
+2. Run:
+
+   ```sh
+   # Linux
+   ss -ltn
+   # Kubernetes
+   kubectl exec $POD -- ss -ltn
+   ```
+
+   - `Recv-Q` on the listening socket stays above 0: [The queue grows](#the-queue-grows)
+3. Run:
+
+   ```sh
+   # Linux
+   journalctl -u $UNIT -n 200
+   # Kubernetes
+   kubectl logs $POD --tail=200
+   ```
+
+   - large transfers time out while small requests succeed: [MTU mismatch](#mtu-mismatch)
+
+**Cut here:** pass the deadline down and drop abandoned work.
+
+**The mechanism:** [the chapter](retries.md).
+
+*This is on a feedback loop. Removing what started it may not stop it.*
+
+## Connections fail
+
+**Confirm:** refused, reset or timed out at connect.
+
+**Why is this happening?** Run these in order, and follow the first answer that fits. Causes that can feed themselves come first.
+
+1. Run:
+
+   ```sh
+   # Linux, with or without Kubernetes
+   dmesg -T | grep -E 'conntrack|Out of memory|I/O error|blocked for more than'
+   ```
+
+   - `nf_conntrack: table full`: [Connection tracking table full](#connection-tracking-table-full)
+2. Run:
+
+   ```sh
+   # Linux
+   cat /proc/net/sockstat
+   # Kubernetes
+   kubectl exec $POD -- cat /proc/net/sockstat
+   ```
+
+   - `tw` in the tens of thousands: [Out of source ports](#out-of-source-ports)
+3. Run:
+
+   ```sh
+   # Linux
+   ls /proc/$PID/fd | wc -l; grep 'open files' /proc/$PID/limits
+   # Kubernetes
+   kubectl exec $POD -- sh -c 'ls /proc/1/fd | wc -l; grep "open files" /proc/1/limits'
+   ```
+
+   - the count is close to the limit: [File descriptor leak](#file-descriptor-leak)
+
+**Cut here:** reuse connections and back off.
+
+**The mechanism:** [the chapter](connections.md).
+
+*This is on a feedback loop. Removing what started it may not stop it.*
+
+## Errors
+
+**Confirm:** 5xx rate, by the layer that wrote the response.
+
+**Why is this happening?** Run these in order, and follow the first answer that fits. Causes that can feed themselves come first.
+
+1. Run:
+
+   ```sh
+   # Linux
+   journalctl -u $UNIT -n 200
+   # Kubernetes
+   kubectl logs $POD --tail=200
+   ```
+
+   - `timeout` or `deadline exceeded` on outgoing calls: [Calls time out](#calls-time-out)
+   - `connection refused`, `reset` or `cannot assign requested address`: [Connections fail](#connections-fail)
+   - `No space left on device` or `Input/output error`: [Writes fail](#writes-fail)
+   - `Resource temporarily unavailable`: [fork fails](#fork-fails)
+2. Run:
+
+   ```sh
+   # Kubernetes, on a control plane node only
+   crictl ps -a --name 'etcd|kube-apiserver'
+   ```
+
+   - `kube-apiserver` is not `Running`, or keeps restarting: [The API server is down or overloaded](#the-api-server-is-down-or-overloaded)
+3. Run:
+
+   ```sh
+   # Linux
+   systemctl is-active $RESOLVER
+   # Kubernetes
+   kubectl -n kube-system get pods -l k8s-app=kube-dns
+   ```
+
+   - no CoreDNS Pod is ready: [Cluster DNS is down](#cluster-dns-is-down)
+4. Run:
+
+   ```sh
+   # Kubernetes only
+   kubectl get endpointslices -n $NS -l kubernetes.io/service-name=$SVC
+   ```
+
+   - fewer ready addresses than replicas: [Fewer ready replicas](#fewer-ready-replicas)
+5. Run:
+
+   ```sh
+   # Kubernetes only
+   kubectl get rs -n $NS --sort-by=.metadata.creationTimestamp
+   ```
+
+   - a new ReplicaSet from just before it began: [Bad rollout](#bad-rollout)
+6. Run:
+
+   ```sh
+   # Linux, with or without Kubernetes
+   openssl s_client -connect $HOST:443 </dev/null 2>/dev/null | openssl x509 -noout -enddate
+   ```
+
+   - `notAfter` is in the past: [Expired certificate](#expired-certificate)
+
+**Cut here:** fail fast, with a fallback.
+
+**The mechanism:** [the chapter](http_errors.md).
+
+*This is on a feedback loop. Removing what started it may not stop it.*
+
+## Writes fail
+
+**Confirm:** `No space left on device`.
+
+**Why is this happening?** Run these in order, and follow the first answer that fits. Causes that can feed themselves come first.
+
+1. Run:
+
+   ```sh
+   # Linux
+   df -h; df -i
+   # Kubernetes
+   kubectl exec $POD -- sh -c 'df -h; df -i'
+   ```
+
+   - a filesystem near 100%, in bytes or inodes: [Disk filling up](#disk-filling-up)
+
+**Cut here:** free space, then check for damaged data.
+
+**The mechanism:** [the chapter](disk_full.md).
+
+## `fork` fails
+
+**Confirm:** `Resource temporarily unavailable`.
+
+**Why is this happening?** Run these in order, and follow the first answer that fits. Causes that can feed themselves come first.
+
+1. Run:
+
+   ```sh
+   # Linux
+   cd /sys/fs/cgroup/$GROUP && grep . *.pressure cpu.stat memory.events pids.events
+   # Kubernetes
+   kubectl exec $POD -- sh -c 'cd /sys/fs/cgroup && grep . *.pressure cpu.stat memory.events pids.events'
+   ```
+
+   - `max` above 0 in `pids.events`: [Process or thread leak](#process-or-thread-leak)
+
+**Cut here:** find the leak before raising the limit.
+
+**The mechanism:** [the chapter](pids.md).
+
+## Retries
+
+**Confirm:** requests at a dependency far above those at the front door.
+
+**Why is this happening?** Run these in order, and follow the first answer that fits. Causes that can feed themselves come first.
+
+1. Run:
+
+   ```sh
+   # Linux
+   journalctl -u $UNIT -n 200
+   # Kubernetes
+   kubectl logs $POD --tail=200
+   ```
+
+   - `timeout` or `deadline exceeded` on outgoing calls: [Calls time out](#calls-time-out)
+   - 5xx or error responses from a dependency: [Errors](#errors)
+
+**Cut here:** retry at one layer, with backoff, jitter and a budget.
+**It can backfire:** watch for [Errors](#errors).
+
+**The mechanism:** [the chapter](retries.md).
+
+*This is on a feedback loop. Removing what started it may not stop it.*
+
+## Overload
+
+**Confirm:** offered load above capacity; useful work falling.
+
+**Why is this happening?** Run these in order, and follow the first answer that fits. Causes that can feed themselves come first.
+
+1. Run:
+
+   ```sh
+   # Kubernetes only
+   kubectl get endpointslices -n $NS -l kubernetes.io/service-name=$SVC
+   ```
+
+   - fewer ready addresses than replicas: [Fewer ready replicas](#fewer-ready-replicas)
+2. In your own metrics: requests per second at the front door and at each dependency, against what each can serve.
+   - front door requests rose first: [Traffic spike](#traffic-spike)
+   - a dependency gets several times the front door's requests: [Retries](#retries)
+
+**Cut here:** shed load at the entrance; let the queue drain, then readmit slowly.
+**It can backfire:** watch for [Errors](#errors).
+
+**The mechanism:** [the chapter](retries.md).
+
+*This is on a feedback loop. Removing what started it may not stop it.*
+
+## Probes fail
+
+**Confirm:** `Unhealthy` in `kubectl describe pod`.
+
+**Why is this happening?** Run these in order, and follow the first answer that fits. Causes that can feed themselves come first.
+
+1. Run:
+
+   ```sh
+   # Linux
+   journalctl -u $UNIT -n 200
+   # Kubernetes
+   kubectl logs $POD --tail=200
+   ```
+
+   - `connection refused`, `reset` or `cannot assign requested address`: [Connections fail](#connections-fail)
+   - `No space left on device` or `Input/output error`: [Writes fail](#writes-fail)
+   - `Resource temporarily unavailable`: [fork fails](#fork-fails)
+2. Run:
+
+   ```sh
+   # Linux
+   curl -s -o /dev/null -w '%{time_connect} %{time_total}\n' $URL
+   # Kubernetes
+   kubectl exec $POD -- curl -s -o /dev/null -w '%{time_connect} %{time_total}\n' $URL
+   ```
+
+   - the total is far above its usual value: [Requests are slow](#requests-are-slow)
+
+**Cut here:** loosen the liveness probe, so that slow is not treated as dead.
+
+**Without Kubernetes:** a supervisor's watchdog or a load balancer's health check.
+
+**The mechanism:** [the chapter](rollouts.md).
+
+*This is on a feedback loop. Removing what started it may not stop it.*
+
+## Containers restart
+
+**Confirm:** restart count; `lastState`.
+
+**Why is this happening?** Run these in order, and follow the first answer that fits. Causes that can feed themselves come first.
+
+1. Run:
+
+   ```sh
+   # Kubernetes only
+   kubectl describe pod $POD
+   ```
+
+   - `Unhealthy` events: [Probes fail](#probes-fail)
+2. Run:
+
+   ```sh
+   # Linux
+   journalctl -k | grep -i 'killed process'
+   # Kubernetes
+   kubectl describe pod $POD; kubectl logs $POD --previous
+   ```
+
+   - nothing logged at the end, and `describe` says `OOMKilled`: [OOM kill](#oom-kill)
+
+**Cut here:** read `logs --previous` and stop what kills it.
+
+**Without Kubernetes:** the same, from `Restart=` in a systemd unit.
+
+**The mechanism:** [the chapter](restarts.md).
+
+*This is on a feedback loop. Removing what started it may not stop it.*
+
+## Cold starts
+
+**Confirm:** new Pods slow only at first.
+
+**Why is this happening?** Run these in order, and follow the first answer that fits. Causes that can feed themselves come first.
+
+1. Run:
+
+   ```sh
+   # Linux
+   systemctl show -p NRestarts -p ActiveEnterTimestamp $UNIT
+   # Kubernetes
+   kubectl get pods -A -o wide
+   ```
+
+   - the slow Pods have just restarted: [Containers restart](#containers-restart)
+   - young Pods on the other nodes: [Pods move to other nodes](#pods-move-to-other-nodes)
+
+**Cut here:** a startup probe; bring replicas back gradually.
+
+**The mechanism:** [the chapter](restarts.md).
+
+*This is on a feedback loop. Removing what started it may not stop it.*
+
+## OOM kill
+
+**Confirm:** `OOMKilled`; `oom_kill` in `memory.events`.
+
+**Why is this happening?** Run these in order, and follow the first answer that fits. Causes that can feed themselves come first.
+
+1. Run:
+
+   ```sh
+   # Linux
+   grep -E '^(anon|file) ' /sys/fs/cgroup/$GROUP/memory.stat
+   # Kubernetes
+   kubectl exec $POD -- grep -E '^(anon|file) ' /sys/fs/cgroup/memory.stat
+   ```
+
+   - `anon` climbs while the load is steady: [Memory leak](#memory-leak)
+   - `anon` climbs with the backlog and falls when it drains: [Memory grows with the backlog](#memory-grows-with-the-backlog)
+
+**Cut here:** raise the memory limit.
+**It can backfire:** watch for [Node short of memory](#node-short-of-memory).
+
+**The mechanism:** [the chapter](memory.md).
+
+*This is on a feedback loop. Removing what started it may not stop it.*
+
+## Fewer ready replicas
+
+**Confirm:** the Service's EndpointSlices.
+
+**Why is this happening?** Run these in order, and follow the first answer that fits. Causes that can feed themselves come first.
+
+1. Run:
+
+   ```sh
+   # Linux
+   systemctl show -p NRestarts -p ActiveEnterTimestamp $UNIT
+   # Kubernetes
+   kubectl get pods -A -o wide
+   ```
+
+   - Pods on one node are `Unknown` or `Terminating`: [Node lost](#node-lost)
+   - `RESTARTS` is rising: [Containers restart](#containers-restart)
+   - Pods in `Evicted`: [Pods are evicted](#pods-are-evicted)
+2. Run:
+
+   ```sh
+   # Kubernetes only
+   kubectl -n kube-system get lease kube-controller-manager -o jsonpath='{.spec.renewTime}'
+   ```
+
+   - the time printed is more than a minute old: [Reconciliation stops](#reconciliation-stops)
+3. Run:
+
+   ```sh
+   # Kubernetes only
+   kubectl describe pod $POD
+   ```
+
+   - `Unhealthy` events: [Probes fail](#probes-fail)
+4. Run:
+
+   ```sh
+   # Kubernetes only
+   kubectl get rs -n $NS --sort-by=.metadata.creationTimestamp
+   ```
+
+   - a new ReplicaSet from just before it began: [Bad rollout](#bad-rollout)
+
+**Cut here:** add replicas, or shed load until the others return.
+**It can backfire:** watch for [Node short of memory](#node-short-of-memory).
+
+**Without Kubernetes:** a load balancer takes a backend out.
+
+**The mechanism:** [the chapter](services.md).
+
+*This is on a feedback loop. Removing what started it may not stop it.*
+
+## Node short of memory
+
+**Confirm:** `MemoryPressure` in the node's conditions.
+
+**Why is this happening?** Run these in order, and follow the first answer that fits. Causes that can feed themselves come first.
+
+1. Run:
+
+   ```sh
+   # Linux
+   grep -E '^(anon|file) ' /sys/fs/cgroup/$GROUP/memory.stat
+   # Kubernetes
+   kubectl exec $POD -- grep -E '^(anon|file) ' /sys/fs/cgroup/memory.stat
+   ```
+
+   - `anon` climbs while the load is steady: [Memory leak](#memory-leak)
+   - `anon` climbs with the backlog and falls when it drains: [Memory grows with the backlog](#memory-grows-with-the-backlog)
+2. Run:
+
+   ```sh
+   # Linux
+   systemctl show -p NRestarts -p ActiveEnterTimestamp $UNIT
+   # Kubernetes
+   kubectl get pods -A -o wide
+   ```
+
+   - young Pods on the other nodes: [Pods move to other nodes](#pods-move-to-other-nodes)
+
+**Cut here:** set memory requests to real use.
+
+**Without Kubernetes:** the condition is the kubelet's. Linux has `/proc/pressure/memory` and the OOM killer.
+
+**The mechanism:** [the chapter](eviction.md).
+
+*This is on a feedback loop. Removing what started it may not stop it.*
+
+## Node short of disk
+
+**Confirm:** `DiskPressure` in the node's conditions.
+
+**Why is this happening?** Run these in order, and follow the first answer that fits. Causes that can feed themselves come first.
+
+1. Run:
+
+   ```sh
+   # Linux
+   df -h; df -i
+   # Kubernetes
+   kubectl exec $POD -- sh -c 'df -h; df -i'
+   ```
+
+   - a filesystem near 100%, in bytes or inodes: [Disk filling up](#disk-filling-up)
+
+**Cut here:** clear images and logs; set ephemeral storage limits.
+
+**Without Kubernetes:** the condition is the kubelet's. Linux fails the write.
+
+**The mechanism:** [the chapter](eviction.md).
+
+## Pods are evicted
+
+**Confirm:** `Evicted` in the events.
+
+**Why is this happening?** Run these in order, and follow the first answer that fits. Causes that can feed themselves come first.
+
+1. Run:
+
+   ```sh
+   # Linux
+   cat /proc/pressure/memory /proc/pressure/io
+   # Kubernetes
+   kubectl describe node $NODE
+   ```
+
+   - `MemoryPressure` is `True`: [Node short of memory](#node-short-of-memory)
+   - `DiskPressure` is `True`: [Node short of disk](#node-short-of-disk)
+
+**Cut here:** fix the node's pressure first.
+
+**Without Kubernetes:** nothing evicts. The kernel's OOM killer picks a process, or writes fail.
+
+**The mechanism:** [the chapter](eviction.md).
+
+*This is on a feedback loop. Removing what started it may not stop it.*
+
+## Pods move to other nodes
+
+**Confirm:** new Pods on the surviving nodes.
+
+**Why is this happening?** Run these in order, and follow the first answer that fits. Causes that can feed themselves come first.
+
+1. Run:
+
+   ```sh
+   # Linux
+   systemctl show -p NRestarts -p ActiveEnterTimestamp $UNIT
+   # Kubernetes
+   kubectl get pods -A -o wide
+   ```
+
+   - Pods on one node are `Unknown` or `Terminating`: [Node lost](#node-lost)
+   - Pods in `Evicted`: [Pods are evicted](#pods-are-evicted)
+
+**Cut here:** keep spare capacity; spread replicas.
+
+**Without Kubernetes:** nothing moves the process. A supervisor restarts it where it was, or not at all.
+
+**The mechanism:** [the chapter](scheduling.md).
+
+*This is on a feedback loop. Removing what started it may not stop it.*
+
+## Change one thing
+
+Pick a fix marked as able to backfire, follow where it leads, and see whether
+you come back to the room you left.
