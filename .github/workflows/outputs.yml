@@ -22,6 +22,14 @@ jobs:
         with:
           persist-credentials: false
       - run: kind version && kubectl version --client
+      # k8s/swap.sh needs a machine with swap.
+      - run: |
+          if [ -z "$(swapon --noheadings)" ]; then
+            sudo fallocate -l 4G /underkube.swap
+            sudo chmod 600 /underkube.swap
+            sudo mkswap /underkube.swap
+            sudo swapon /underkube.swap
+          fi
       - run: make cluster cluster-two
       - run: make outputs
       - if: ${{ !cancelled() }}

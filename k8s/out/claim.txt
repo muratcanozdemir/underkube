@@ -1,0 +1,7 @@
+phase=Pending
+0/1 nodes are available: 1 cannot allocate all claims. preemption: 0/1 nodes are 
+available: 1 Preemption is not helpful for scheduling.
+
+claim for train: allocation=
+$ kubectl get resourceslices
+No resources found

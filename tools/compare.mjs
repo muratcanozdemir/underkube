@@ -44,6 +44,7 @@ const rules = {
   "lab/pod_network": [[/fe80::[0-9a-f:]+/, "fe80::A"], [/@if\d+/, "@ifN"], [/time \d+ms/, "time Nms"]],
   "lab/pressure": [[/(avg\d+)=[\d.]+/g, "$1=N"], [/total=\d+/, "total=N"]],
   // Which of the two backends the first entry names is chance.
+  "lab/resize": [[/^pid \d+/, "pid P"]],
   "lab/services": [...conntrack, [/src=10\.244\.0\.1[12]\b(?= dst=10\.244\.0\.1 )/, "src=BACKEND"]],
   "lab/tls": [[/-attime \d+/, "-attime T"]],
   "k8s/api": [[/version: 1 \(\d+\)/, "version: 1 (N)"], [/_[0-9a-f-]{36}/, "_UUID"]],
@@ -57,6 +58,17 @@ const rules = {
   "k8s/imagepull": [[/ \d+s$/, " AGE"], [/on [\d.]+:53/, "on RESOLVER:53"]],
   "k8s/pending": [[/\(\d+%\)/g, "(N%)"]],
   "k8s/pod": [...namespaces, [/^(pause processes:) \d+/, "$1 N"]],
+  // How much the process holds, how many CPUs the node has and what else asks
+  // for them, depend on the machine. The message is folded where it falls.
+  "k8s/resize": [
+    [/usage \(\d+\)/g, "usage (N)"], [/allocatable: \d+/, "allocatable: N"], [/^(spec asks|node applies) \d\S* CPUs$/, "$1 N CPUs"],
+    [/requested: \d+, used: \d+, capacity: \d+/, "requested: N, used: N, capacity: N"],
+  ],
+  // Swap is shared out by the memory and the swap that the machine has.
+  "k8s/swap": [
+    [/swap\.max=[1-9]\d*MiB/, "swap.max=N"], [/^256 MiB requested x .*/, "256 MiB requested x N"],
+    [/in swap: [1-9]\d* MiB/, "in swap: N MiB"],
+  ],
   "k8s/security": [[/[A-Z][a-z]{2} +\d+ \d\d:\d\d/, "DATE"], [/^0 [1-9]\d* 65536$/, "0 UID 65536"]],
   "k8s/services": [
     [/10\.96\.\d+\.\d+/, "CLUSTERIP"], [/10\.244\.0\.\d+/, "POD"], [/KUBE-(SEP|SVC)-[A-Z0-9]+/g, "KUBE-$1-H"],

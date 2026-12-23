@@ -26,7 +26,8 @@ run it, and use a virtual machine if the machine matters.
 
 `k8s/run.sh` refuses to run unless the current context is `kind-underkube`. It
 deletes what is in the `underkube` namespace before and after each experiment,
-and the DNS one edits and then restores the CoreDNS configuration.
+and the DNS one edits and then restores the CoreDNS configuration, and the swap one
+the kubelet's.
 
 `make cluster` also removes the DNS search domains that the node copies from
 your machine, so that they do not turn up in Pods, or in saved output. It also
@@ -60,10 +61,11 @@ The software behind the demos has its own [licences](licenses.md).
 
 ## Where the output in this book came from
 
-Ubuntu with Linux 7.0, cgroup v2, x86-64, and the current `kind` release. Older
-kernels and other distributions differ in places: whether an ordinary user may
-create a user namespace is a distribution policy, for one, and Ubuntu restricts
-it by default.
+Ubuntu with Linux 7.0, cgroup v2, x86-64, and the current `kind` release. The
+parts on resizing, sidecars, swap, admission policies and device claims were
+recorded on Kubernetes 1.37, and need the version that each one names. Older kernels and
+other distributions differ in places: whether an ordinary user may create a user
+namespace is a distribution policy, for one, and Ubuntu restricts it by default.
 
 `make outputs` runs every experiment again and rewrites the saved output, and
 `node tools/check_outputs.mjs` then says where it differs in more than ids,

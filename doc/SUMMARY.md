@@ -23,6 +23,7 @@
 - [Memory and OOMKilled](memory.md)
 - [Requests, limits and QoS](qos.md)
 - [CPU limits and throttling](cpu.md)
+- [Resizing a running container](resize.md)
 - [Process ids](pids.md)
 - [Pressure, not utilisation](pressure.md)
 - [Eviction](eviction.md)

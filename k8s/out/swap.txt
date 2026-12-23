@@ -1,0 +1,19 @@
+besteffort BestEffort memory.swap.max=0MiB
+burstable Burstable memory.swap.max=270MiB
+equal Burstable memory.swap.max=0MiB
+guaranteed Guaranteed memory.swap.max=0MiB
+
+256 MiB requested x (16383 MiB of swap / 15497 MiB of memory) = 270 MiB
+
+== burstable: touch 304 MiB under a 288 MiB limit ==
+holding 304 MiB; in swap: 22 MiB
+
+== equal: touch 304 MiB under a 288 MiB limit ==
+command terminated with exit code 137
+
+== resize a container that may swap: its limit, then its request ==
+pod/burstable patched
+applied: {"limits":{"memory":"384Mi"},"requests":{"memory":"256Mi"}}
+pod/burstable patched
+applied: {"limits":{"memory":"384Mi"},"requests":{"memory":"256Mi"}}
+PodResizePending Infeasible: In-place resize of containers with swap is not supported.

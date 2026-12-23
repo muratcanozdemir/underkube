@@ -52,6 +52,28 @@ every process in the container together, not one worker among several (a
 `singleProcessOOMKill`, turns this off). The [next page](qos.md) shows the
 files.
 
+## Swap
+
+Kubernetes supports swap since 1.34, and by default gives containers none, even
+on a node that has it: `memory.swap.max` is 0, as the [next page](qos.md)
+shows. With the kubelet's `swapBehavior: LimitedSwap` (and `failSwapOn: false`)
+a container of a `Burstable` Pod may swap, in proportion to its memory request:
+
+```sh
+{{#include ../k8s/swap.sh}}
+```
+
+```text
+{{#include ../k8s/out/swap.txt}}
+```
+
+The two containers that touched 304 MiB had the same limit. The one that may
+swap slows down and lives; the one whose request equals its limit is killed.
+Where swap is allowed, reaching `memory.max` is not the end: look for the delay
+in `memory.pressure` and the amount in `memory.swap.current`. It also costs
+something: such a container's memory request
+[cannot be resized](resize.md) in place.
+
 ## Diagnosing
 
 - `memory.events`: `oom_kill` counts kills, `max` counts the times the limit

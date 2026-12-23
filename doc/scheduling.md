@@ -63,6 +63,28 @@ for pod in (Pod("a", cpu=first), Pod("b", cpu=second), Pod("c", cpu=third, prior
 {{#include ../k8s/out/pending.txt}}
 ```
 
+### Claims on devices
+
+CPU and memory are amounts. A device such as a GPU is a particular thing, with
+properties. Since 1.34, **Dynamic Resource Allocation** handles these: a driver
+publishes a node's devices in `ResourceSlice` objects, a `ResourceClaim` says
+which kind is wanted, and the scheduler picks the devices along with the node.
+
+```sh
+{{#include ../k8s/claim.sh}}
+```
+
+```text
+{{#include ../k8s/out/claim.txt}}
+```
+
+`cannot allocate all claims` is not a shortage of CPU or memory. Look at the
+claim, at the `DeviceClass` selectors, and at whether any `ResourceSlice` has a
+device that matches. This cluster has no driver, so there are none. With one,
+its program on the node has to prepare the device before the container can use
+it, which in the kernel is a device node, the permission to open it, and
+whatever the driver mounts or sets beside it.
+
 ## Diagnosing
 
 The `FailedScheduling` message counts the nodes rejected for each reason. Read

@@ -46,6 +46,26 @@ leaves less time after `SIGTERM`.
 {{#include ../k8s/out/termination.txt}}
 ```
 
+## Sidecars
+
+Since 1.33 an init container with `restartPolicy: Always` is a **sidecar**. It
+is started before the application containers and goes on running beside them.
+When the Pod is deleted it is sent `SIGTERM` only after they have exited. Two
+ordinary containers have no such order.
+
+```sh
+{{#include ../k8s/sidecar.sh}}
+```
+
+```text
+{{#include ../k8s/out/sidecar.txt}}
+```
+
+In the ordinary Pod the helper was gone while the application was still
+finishing: a proxy or log shipper that the application needs at the end was not
+there. The grace period covers the whole sequence, so an application that uses
+all of it leaves the sidecar next to nothing.
+
 ## Diagnosing
 
 - `kubectl get pod -o jsonpath='{.status.containerStatuses[*].lastState.terminated}'`

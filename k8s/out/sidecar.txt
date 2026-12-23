@@ -1,0 +1,16 @@
+== ordinary ==
+ready 2/2
+app starts
+proxy starts
+app got SIGTERM
+proxy got SIGTERM
+proxy exits
+app exits
+== sidecar ==
+ready 2/2
+proxy starts
+app starts
+app got SIGTERM
+app exits
+proxy got SIGTERM
+proxy exits

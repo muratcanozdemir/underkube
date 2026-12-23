@@ -28,12 +28,34 @@ mounted into Pods unless `automountServiceAccountToken: false`.
 {{#include ../k8s/out/rbac.txt}}
 ```
 
+## Policies in the API server
+
+Admission rules can be written in CEL, as objects that the API server evaluates
+itself: `ValidatingAdmissionPolicy` since 1.30, `MutatingAdmissionPolicy` since
+1.36. Nothing is called over the network, so there is no webhook to find, and no
+webhook's log.
+
+```sh
+{{#include ../k8s/admission.sh}}
+```
+
+```text
+{{#include ../k8s/out/admission.txt}}
+```
+
+A refusal names the policy and its binding. A mutation says nothing: the Pod was
+created, with a 64 MiB limit that is in no manifest, and the kernel enforces it.
+Mutating comes first, so the validating policy saw a Pod that already had the
+limit.
+
 ## Diagnosing
 
 `kubectl auth can-i <verb> <resource> --as=system:serviceaccount:<ns>:<name>`
 answers the RBAC question directly. A message naming a webhook or policy means
 RBAC already said yes. A webhook that is down, with `failurePolicy: Fail`,
 blocks every request it covers, including perhaps those that would repair it.
+For a field that nobody wrote, or a refusal with no webhook, list
+`validatingadmissionpolicies`, `mutatingadmissionpolicies` and their bindings.
 The API server's audit log records who asked for what and what was answered.
 
 ## Change one thing

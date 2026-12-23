@@ -1,0 +1,36 @@
+== as created ==
+cpu.max        20000 100000
+cpu.weight     17
+memory.max     134217728
+restarts      0
+qosClass      Burstable
+
+== resize the running container ==
+pod/grow patched
+cpu.max        50000 100000
+cpu.weight     35
+memory.max     268435456
+restarts      0
+qosClass      Burstable
+
+== ask for a memory limit below what it holds ==
+pod/grow patched
+cpu.max        50000 100000
+cpu.weight     35
+memory.max     268435456
+restarts      0
+qosClass      Burstable
+PodResizeInProgress Error: cannot decrease memory limits: [attempting to set pod memory 
+limit (16777216) below current usage (46358528), attempting to set container "c" memory 
+limit (16777216) below current usage (46358528)]
+
+== ask for more CPU than the node has ==
+Error from server (Forbidden): pods "grow" is forbidden: node didn't have enough 
+allocatable resources: cpu, requested: 1000000, allocatable: 18000
+
+== ask for all of it, when other Pods have some ==
+pod/grow patched
+PodResizePending Deferred:
+Node didn't have enough resource: cpu, requested: 18000, used: 950, capacity: 18000
+spec asks     18 CPUs
+node applies  250m
