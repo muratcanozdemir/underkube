@@ -39,6 +39,12 @@ COMMANDS = {
     "pool": same("ss -Htn state established dport = :$PORT | wc -l"),
     "resolver": ("systemctl show -p NRestarts -p ActiveEnterTimestamp $RESOLVER",
                  "kubectl -n kube-system get pods -l k8s-app=kube-dns"),
+    "logspace": ("du -xah /var/log | sort -h | tail -5",
+                 (NODE, "du -ah /var/log/pods | sort -h | tail -5")),
+    "resolverudp": ("grep '^Udp:' /proc/net/snmp",
+                    ("on the resolver's node", "nsenter -t $(pidof -s coredns) -n grep '^Udp:' /proc/net/snmp")),
+    "kubelet": ("cat /proc/pressure/cpu; journalctl -k | grep -E 'soft lockup|blocked for more than'",
+                (NODE, "cat /proc/pressure/cpu; journalctl -u kubelet | grep 'PLEG is not healthy' | tail -5")),
     "events": (None, "kubectl get events -n $NS --field-selector type=Warning"),
     "kernel": (KERNEL, (NODE, KERNEL)),
     "logs": ("journalctl -u $UNIT -n 200", "kubectl logs $POD --tail=200"),
@@ -160,6 +166,10 @@ LINK = {
     ("slow", "pool_empty"): ("timing", "requests slowed before the pool filled, and the dependency alone answers as usual"),
     ("restart", "dns_down"): ("resolver", "the resolver's restart count is rising"),
     ("apiserver_down", "dns_down"): ("apilog", "the API server went down before lookups failed"),
+    ("errors", "disk_fill"): ("logspace", "the biggest files are logs, and they are full of errors"),
+    ("retries", "dns_loss"): ("resolverudp", "`RcvbufErrors` climbs between two runs while callers retry"),
+    ("cpu_contention", "node_loss"): ("kubelet", "`some` CPU pressure is high, and the node stalls or `PLEG is not healthy`"),
+    ("node_mem_pressure", "node_loss"): ("kernel", "`Out of memory` naming `kubelet` or `containerd`, or tasks `blocked for more than` 120 s"),
 }
 
 

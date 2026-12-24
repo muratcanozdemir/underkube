@@ -16,7 +16,7 @@ NODES = {
     "cpu_limit": ("CPU limit too low", "`nr_throttled` rising in the cgroup's `cpu.stat`",
                   "raise or remove the CPU limit", "cpu_contention", "slow"),
     "cpu_contention": ("Not enough CPU on the node", "`some` in `cpu.pressure`; run-queue latency",
-                       "raise requests, or move work off the node", None, "slow"),
+                       "raise requests, or move work off the node", None, "slow node_loss"),
     "mem_reclaim": ("Stalls in memory reclaim", "`memory.pressure`; `high` rising in `memory.events`",
                     "raise the memory limit or shrink the working set", "node_mem_pressure", "slow"),
     "slow_disk": ("Slow disk or volume", "`io.pressure`; processes in state `D`",
@@ -86,13 +86,13 @@ NODES = {
     "connect_fail": ("Connections fail", "refused, reset or timed out at connect", "reuse connections and back off",
                      None, "errors probe_fail"),
     "errors": ("Errors", "5xx rate, by the layer that wrote the response", "fail fast, with a fallback",
-               None, "retries"),
+               None, "retries disk_fill"),
     "write_errors": ("Writes fail", "`No space left on device`", "free space, then check for damaged data",
                      None, "errors probe_fail"),
     "fork_fail": ("`fork` fails", "`Resource temporarily unavailable`", "find the leak before raising the limit",
                   None, "probe_fail errors"),
     "retries": ("Retries", "requests at a dependency far above those at the front door",
-                "retry at one layer, with backoff, jitter and a budget", "errors", "overload"),
+                "retry at one layer, with backoff, jitter and a budget", "errors", "overload dns_loss"),
     "overload": ("Overload", "offered load above capacity; useful work falling",
                  "shed load at the entrance; let the queue drain, then readmit slowly", "errors",
                  "slow errors cpu_contention conntrack_full port_exhaustion"),
@@ -108,7 +108,7 @@ NODES = {
     "fewer_endpoints": ("Fewer ready replicas", "the Service's EndpointSlices",
                         "add replicas, or shed load until the others return", "node_mem_pressure", "overload errors"),
     "node_mem_pressure": ("Node short of memory", "`MemoryPressure` in the node's conditions",
-                          "set memory requests to real use", None, "eviction"),
+                          "set memory requests to real use", None, "eviction node_loss"),
     "node_disk_pressure": ("Node short of disk", "`DiskPressure` in the node's conditions",
                            "clear images and logs; set ephemeral storage limits", None, "eviction"),
     "eviction": ("Pods are evicted", "`Evicted` in the events", "fix the node's pressure first", None,
@@ -211,6 +211,9 @@ SIGNS = {node: tags.split() for node, tags in {
     "reschedule": "new evicted",
 }.items()}
 
+# Rooms with causes of their own that can also be where the trouble starts.
+ALSO_ROOT = {"disk_fill", "node_loss", "dns_loss"}
+
 GRAPH = {node: row[4].split() for node, row in NODES.items()}
 CAUSED_BY = {node: [a for a in GRAPH if node in GRAPH[a]] for node in GRAPH}
 
@@ -312,14 +315,19 @@ def jumps(node, key):
 
 
 def own_check(node):
-    """For a reader the picker sent straight here, who has run nothing yet."""
+    """The check that confirms a root cause, and only then the verdict. A reader
+    the picker sent straight here has run nothing yet."""
     key, answer = CAUSE[node]
-    lines = ["", "If you came here from the picker, check first."]
+    lines = ["", "**Check it.** If the room before sent you here, you have done this. "
+                 "If you came from the picker,"]
     if key in OWN:
-        lines += [f"In your own metrics: {OWN[key]}."]
+        lines[-1] += f" look in your own metrics: {OWN[key]}."
+        lines += [""]
     else:
-        lines += ["Run:", "", *command(key), ""]
-    return lines + [f"You should see: {answer}. If not, this is the wrong room."]
+        lines[-1] += " run:"
+        lines += ["", *command(key), ""]
+    return lines + [f"- {answer}: **you have reached a root cause.**",
+                    "- If not, this is the wrong room: go back, or [tick what you see](#where-are-you)."]
 
 
 def room(node, in_loop):
@@ -334,8 +342,10 @@ def room(node, in_loop):
                 lines += [f"{number}. Run:", "", *command(key), ""]
             lines += [f"   - {answer}: {link(cause)}" for answer, cause in answers]
             lines += [f"   - **skip ahead:** {answer}: {link(deep)}" for answer, deep in jumps(node, key)]
+        if node in ALSO_ROOT:
+            lines += ["", "If none of these fits, the trouble may start here.", *own_check(node)]
     else:
-        lines += ["**You have reached a root cause.**", *own_check(node)]
+        lines += own_check(node)[1:]
     lines += ["", f"**Cut here:** {fix}."]
     if risk:
         lines += [f"**It can backfire:** watch for {link(risk)}."]
