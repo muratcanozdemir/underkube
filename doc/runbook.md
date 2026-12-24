@@ -113,6 +113,20 @@ remove the cause. The graph as drawn has 675 loops, and cutting at
    - **skip ahead:** `max` above 0 in `pids.events`: [Process or thread leak](#process-or-thread-leak)
    - **skip ahead:** `oom_kill` rises in `memory.events`: [OOM kill](#oom-kill)
 
+If none of these fits, the trouble may start here.
+
+**Check it.** If the room before sent you here, you have done this. If you came from the picker, run:
+
+   ```sh
+   # Linux
+   cd /sys/fs/cgroup/$GROUP && grep . *.pressure cpu.stat memory.events pids.events
+   # Kubernetes
+   kubectl exec $POD -- sh -c 'cd /sys/fs/cgroup && grep . *.pressure cpu.stat memory.events pids.events'
+   ```
+
+- `cpu.pressure` is high and `nr_throttled` does not move: **you have reached a root cause.**
+- If not, this is the wrong room: go back, or [tick what you see](#where-are-you).
+
 **Cut here:** raise requests, or move work off the node.
 
 **The mechanism:** [the chapter](cpu.md).
@@ -360,6 +374,18 @@ If none of these fits, the trouble may start here.
 1. In your own metrics: requests per second at the front door and at each dependency, against what each can serve.
    - offered load is above capacity: [Overload](#overload)
 
+If none of these fits, the trouble may start here.
+
+**Check it.** If the room before sent you here, you have done this. If you came from the picker, run:
+
+   ```sh
+   # Linux, with or without Kubernetes
+   dmesg -T | grep -E 'conntrack|Out of memory|I/O error|blocked for more than'
+   ```
+
+- `nf_conntrack: table full`: **you have reached a root cause.**
+- If not, this is the wrong room: go back, or [tick what you see](#where-are-you).
+
 **Cut here:** reuse connections; raise `nf_conntrack_max`.
 
 **The mechanism:** [the chapter](services.md).
@@ -374,6 +400,20 @@ If none of these fits, the trouble may start here.
 
 1. In your own metrics: requests per second at the front door and at each dependency, against what each can serve.
    - offered load is above capacity: [Overload](#overload)
+
+If none of these fits, the trouble may start here.
+
+**Check it.** If the room before sent you here, you have done this. If you came from the picker, run:
+
+   ```sh
+   # Linux
+   cat /proc/net/sockstat
+   # Kubernetes
+   kubectl exec $POD -- cat /proc/net/sockstat
+   ```
+
+- `tw` in the tens of thousands: **you have reached a root cause.**
+- If not, this is the wrong room: go back, or [tick what you see](#where-are-you).
 
 **Cut here:** reuse connections.
 

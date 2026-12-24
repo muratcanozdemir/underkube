@@ -54,6 +54,14 @@ class CascadeTest(unittest.TestCase):
                 before = body[:body.index("root cause.**")]
                 self.assertTrue("```sh" in before or "your own metrics" in before, title)
 
+    def test_every_cause_can_be_the_root(self):
+        rooms = page().split("\n## ")
+        causes = list(NODES)[:list(NODES).index("etcd_unhealthy")]   # listed first
+        for node in causes:
+            title = NODES[node][0]
+            room = next(r for r in rooms if r.startswith(title + "\n"))
+            self.assertIn("root cause.**", room, title)
+
     def test_rooms_that_are_also_roots_have_causes(self):
         for node in ALSO_ROOT:
             self.assertTrue(CAUSED_BY[node], node)
