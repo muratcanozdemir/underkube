@@ -212,7 +212,7 @@ SIGNS = {node: tags.split() for node, tags in {
 }.items()}
 
 # Rooms with causes of their own that can also be where the trouble starts.
-ALSO_ROOT = {"disk_fill", "node_loss", "dns_loss"}
+ALSO_ROOT = {"disk_fill", "node_loss", "dns_loss", "cpu_contention", "conntrack_full", "port_exhaustion"}
 
 GRAPH = {node: row[4].split() for node, row in NODES.items()}
 CAUSED_BY = {node: [a for a in GRAPH if node in GRAPH[a]] for node in GRAPH}
