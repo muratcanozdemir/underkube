@@ -1,0 +1,20 @@
+== the status each proxy sends ==
+backend    nginx  haproxy
+answers    200    200
+refuses    502    503
+hangs-up   502    502
+silent     504    504
+nobody     502    503
+
+== what nginx wrote down ==
+connect() failed (111: Connection refused) while connecting to upstream  /refuses
+upstream prematurely closed connection while reading response header from upstream  /hangs-up
+upstream timed out (110: Connection timed out) while reading response header from upstream  /silent
+no live upstreams while connecting to upstream  /nobody
+
+== what haproxy wrote down: backend, status, how the session ended ==
+answers 200 --
+refuses 503 SC
+hangs-up 502 SH
+silent 504 sH
+nobody 503 SC

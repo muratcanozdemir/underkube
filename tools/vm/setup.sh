@@ -6,7 +6,7 @@ echo 'do_initrd = no' >/etc/kernel-img.conf
 apt-get update
 apt-get install -y --no-install-recommends linux-image-686 kmod \
 	python3 iproute2 nftables iputils-ping procps util-linux e2fsprogs \
-	libcap2-bin conntrack openssl uidmap libbpf1 bpftool cpio zstd
+	libcap2-bin conntrack openssl uidmap libbpf1 bpftool cpio zstd nginx haproxy
 cp /in/init /init
 cp /in/lab.sh /usr/local/bin/lab
 chmod +x /init /usr/local/bin/lab

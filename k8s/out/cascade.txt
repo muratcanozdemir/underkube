@@ -1,0 +1,19 @@
+== limit of 1 CPU, 12 requests a second ==
+answered within 1 s: 100%
+ready replicas: 3 of 3
+restarts: 0
+cpu.stat: stopped in 0 of 23 periods
+
+== the same load, limit lowered to 120m in the running containers ==
+cpu.stat: stopped in 16 of 30 periods
+every replica has been restarted at least once
+answered within 1 s: 12%
+ready replicas: 1 of 3
+Liveness probe failed
+Readiness probe failed
+Container c failed liveness probe, will be restarted
+
+== cut the chain: raise the limit again ==
+answered within 1 s: 100%
+ready replicas: 3 of 3
+cpu.stat: stopped in 0 of 18 periods

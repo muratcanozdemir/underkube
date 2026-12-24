@@ -64,6 +64,42 @@ print(f"unthrottled: {free:6.1f} ms")
 print(f"limit {limit_m}m:  {took:6.1f} ms  ({took / free:.1f} times as long)")
 ```
 
+## In Kubernetes: a limit that restarts Pods
+
+Throttling does not stay a latency problem. Here three replicas each answer one
+request at a time, 40 ms of CPU apiece, and have liveness and readiness probes
+with a timeout of one second. The load never changes. The limit is lowered in
+the running containers, and later raised again.
+
+```sh
+{{#include ../k8s/cascade.sh}}
+```
+
+```text
+{{#include ../k8s/out/cascade.txt}}
+```
+
+Read it as a chain, each link with its own evidence:
+
+| Link | Evidence |
+|---|---|
+| the limit is too low | `cpu.stat`: stopped in periods, where before it was stopped in none |
+| requests queue, and probes queue behind them | `Liveness probe failed`, `Readiness probe failed` |
+| the kubelet restarts containers | `Container c failed liveness probe, will be restarted` |
+| fewer replicas take the same load | ready replicas below 3, and most requests late |
+
+The restarts are the loudest sign and the furthest from the cause. Nothing is
+wrong with the program: raising the limit, and nothing else, ends it. A restart
+also starts a new cgroup with `nr_throttled` at nought, so one reading taken
+just after a restart can clear a limit that is to blame. Read twice.
+
+In the [runbook](runbook.md) this is the walk from
+[fewer ready replicas](runbook.md#fewer-ready-replicas) through
+[restarts](runbook.md#containers-restart),
+[probes](runbook.md#probes-fail) and
+[slow requests](runbook.md#requests-are-slow) to
+[the limit](runbook.md#cpu-limit-too-low).
+
 ## Diagnosing
 
 `cpu.stat` in the container's cgroup: `nr_throttled / nr_periods` is the share

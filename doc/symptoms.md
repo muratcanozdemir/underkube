@@ -8,6 +8,7 @@
 | `CrashLoopBackOff` | `logs --previous`, `lastState` | [Restarts](restarts.md) |
 | Limits changed without a restart, or a resize does nothing | `status...resources`, `PodResize*` conditions | [Resizing](resize.md) |
 | Slow, CPU looks low | `cpu.stat` throttling | [CPU](cpu.md) |
+| Restarts under load, probes failing | `cpu.stat` throttling, read twice | [CPU](cpu.md#in-kubernetes-a-limit-that-restarts-pods) |
 | Slow, nothing looks busy | `*.pressure` | [Pressure](pressure.md) |
 | `fork: Resource temporarily unavailable` | `pids.events` | [Process ids](pids.md) |
 | `Evicted` | node conditions, requests | [Eviction](eviction.md) |

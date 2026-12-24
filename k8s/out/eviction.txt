@@ -1,0 +1,11 @@
+big-but-honest: asked 500Mi, holds 417 MiB
+small-and-greedy: asked 16Mi, holds 308 MiB
+
+== the threshold is now 100 MiB above what is free ==
+node condition MemoryPressure: True
+big-but-honest: Running 
+small-and-greedy: Failed Evicted
+The node was low on resource: memory.
+Threshold quantity: 14118Mi, available: 14358544Ki.
+Container c was using 311720Ki, request is 16Mi, has larger consumption of memory.
+

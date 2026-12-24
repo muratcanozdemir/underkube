@@ -2,10 +2,10 @@
 .PHONY: help test assets vm vm-test site book image cluster cluster-two cluster-down outputs
 
 LABS = signals namespaces capabilities seccomp memory cpu resize pids pressure overlayfs disk_full mounts frozen \
-	pod_network mtu services netpolicy tcp ports dns tls \
+	pod_network mtu services netpolicy tcp ports dns tls gateway \
 	bpf_forward bpf_service bpf_runqlat bpf_retransmits bpf_drops
-CLUSTER = oom cgroups resize pod termination sidecar crashloop imagepull pending dns services configmap security \
-	netpolicy rollout finalizer api rbac admission claim swap \
+CLUSTER = oom cgroups resize pod termination sidecar crashloop cascade imagepull pending dns services configmap security \
+	netpolicy rollout finalizer api rbac admission claim swap eviction \
 	bpf_service bpf_runqlat mesh
 # These need two nodes, and so a cluster of their own.
 CLUSTER2 = bpf_nodes

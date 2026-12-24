@@ -29,6 +29,26 @@ assert ranking(pods)[0].name == "small-and-greedy"
 
 The biggest Pod is not the first to go. The one that lied about its needs is.
 
+## In Kubernetes
+
+A real node, and two Pods that do nothing but hold memory. The big one asked
+for about what it uses. The small one asked for 16 MiB and holds 300.
+
+```sh
+{{#include ../k8s/eviction.sh}}
+```
+
+```text
+{{#include ../k8s/out/eviction.txt}}
+```
+
+The smaller Pod went. It was not the larger of the two, but it was the one
+using more than it asked for, and the message says so: what it was using,
+against its request. Ending it was enough, so the other Pod was not touched.
+The node condition is what tells a shortage of the node apart from a container
+over its own limit, which is [`OOMKilled`](memory.md) and leaves the condition
+alone.
+
 ## Try it
 
 Which Pod goes first? Change what each asked for and what it uses.
