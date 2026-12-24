@@ -58,28 +58,25 @@ and tags are judgement, not incident data.
 </fieldset>
 <button type="button">Clear</button>
 <div aria-live="polite"></div>
-<script type="application/json">[["cpu-limit-too-low", "CPU limit too low", ["slow", "cpu_low"], false], ["not-enough-cpu-on-the-node", "Not enough CPU on the node", ["slow", "cpu_high"], true], ["stalls-in-memory-reclaim", "Stalls in memory reclaim", ["slow", "cpu_low", "memory"], false], ["slow-disk-or-volume", "Slow disk or volume", ["slow", "cpu_low", "disk"], false], ["slow-dependency", "Slow dependency", ["slow", "timeout", "cpu_low"], false], ["lost-dns-packets", "Lost DNS packets", ["slow", "steps", "timeout"], false], ["lost-packets", "Lost packets", ["slow", "steps"], false], ["lock-or-garbage-collection-pauses", "Lock or garbage collection pauses", ["slow", "cpu_high", "memory"], false], ["memory-leak", "Memory leak", ["memory", "gradual", "oomkilled", "restarts"], false], ["disk-filling-up", "Disk filling up", ["disk", "gradual"], false], ["process-or-thread-leak", "Process or thread leak", ["fork", "gradual"], false], ["file-descriptor-leak", "File descriptor leak", ["connect", "gradual"], false], ["connection-tracking-table-full", "Connection tracking table full", ["connect", "timeout", "traffic"], true], ["out-of-source-ports", "Out of source ports", ["connect", "traffic"], true], ["node-lost", "Node lost", ["node_down", "unready", "new"], false], ["bad-rollout", "Bad rollout", ["errors", "deploy", "unready"], false], ["expired-certificate", "Expired certificate", ["tls", "errors"], false], ["a-service-account-is-refused", "A service account is refused", ["permission", "denied", "stuck"], false], ["your-api-key-is-wrong", "Your API key is wrong", ["denied", "errors"], false], ["mtu-mismatch", "MTU mismatch", ["large", "timeout"], false], ["traffic-spike", "Traffic spike", ["traffic", "slow", "cpu_high"], false], ["no-capacity-quota-or-addresses-left", "No capacity, quota or addresses left", ["pending", "unready"], false], ["etcd-is-slow-or-has-no-quorum", "etcd is slow or has no quorum", ["api", "slow"], true], ["the-api-server-is-down-or-overloaded", "The API server is down or overloaded", ["api"], true], ["reconciliation-stops", "Reconciliation stops", ["stuck"], true], ["cluster-dns-is-down", "Cluster DNS is down", ["names", "errors"], true], ["requests-are-slow", "Requests are slow", ["slow"], true], ["the-queue-grows", "The queue grows", ["slow", "backlog"], true], ["memory-grows-with-the-backlog", "Memory grows with the backlog", ["memory", "backlog"], true], ["connection-pool-empty", "Connection pool empty", ["timeout", "errors", "cpu_low"], true], ["calls-time-out", "Calls time out", ["timeout"], true], ["connections-fail", "Connections fail", ["connect"], true], ["errors", "Errors", ["errors"], true], ["writes-fail", "Writes fail", ["disk", "errors"], true], ["fork-fails", "fork fails", ["fork"], true], ["retries", "Retries", ["amplified", "timeout", "errors"], true], ["overload", "Overload", ["slow", "cpu_high", "persists", "amplified"], true], ["probes-fail", "Probes fail", ["unready"], true], ["containers-restart", "Containers restart", ["restarts"], true], ["cold-starts", "Cold starts", ["new", "slow"], true], ["oom-kill", "OOM kill", ["oomkilled", "restarts"], true], ["fewer-ready-replicas", "Fewer ready replicas", ["unready", "errors"], true], ["node-short-of-memory", "Node short of memory", ["pressure", "memory"], true], ["node-short-of-disk", "Node short of disk", ["pressure", "disk"], true], ["pods-are-evicted", "Pods are evicted", ["evicted"], true], ["pods-move-to-other-nodes", "Pods move to other nodes", ["new", "evicted"], true]]</script>
+<script type="application/json">[["cpu-limit-too-low", "CPU limit too low", ["slow", "cpu_low"], false], ["not-enough-cpu-on-the-node", "Not enough CPU on the node", ["slow", "cpu_high"], true], ["stalls-in-memory-reclaim", "Stalls in memory reclaim", ["slow", "cpu_low", "memory"], false], ["slow-disk-or-volume", "Slow disk or volume", ["slow", "cpu_low", "disk"], false], ["slow-dependency", "Slow dependency", ["slow", "timeout", "cpu_low"], false], ["lost-dns-packets", "Lost DNS packets", ["slow", "steps", "timeout"], true], ["lost-packets", "Lost packets", ["slow", "steps"], false], ["lock-or-garbage-collection-pauses", "Lock or garbage collection pauses", ["slow", "cpu_high", "memory"], false], ["memory-leak", "Memory leak", ["memory", "gradual", "oomkilled", "restarts"], false], ["disk-filling-up", "Disk filling up", ["disk", "gradual"], true], ["process-or-thread-leak", "Process or thread leak", ["fork", "gradual"], false], ["file-descriptor-leak", "File descriptor leak", ["connect", "gradual"], false], ["connection-tracking-table-full", "Connection tracking table full", ["connect", "timeout", "traffic"], true], ["out-of-source-ports", "Out of source ports", ["connect", "traffic"], true], ["node-lost", "Node lost", ["node_down", "unready", "new"], true], ["bad-rollout", "Bad rollout", ["errors", "deploy", "unready"], false], ["expired-certificate", "Expired certificate", ["tls", "errors"], false], ["a-service-account-is-refused", "A service account is refused", ["permission", "denied", "stuck"], false], ["your-api-key-is-wrong", "Your API key is wrong", ["denied", "errors"], false], ["mtu-mismatch", "MTU mismatch", ["large", "timeout"], false], ["traffic-spike", "Traffic spike", ["traffic", "slow", "cpu_high"], false], ["no-capacity-quota-or-addresses-left", "No capacity, quota or addresses left", ["pending", "unready"], false], ["etcd-is-slow-or-has-no-quorum", "etcd is slow or has no quorum", ["api", "slow"], true], ["the-api-server-is-down-or-overloaded", "The API server is down or overloaded", ["api"], true], ["reconciliation-stops", "Reconciliation stops", ["stuck"], true], ["cluster-dns-is-down", "Cluster DNS is down", ["names", "errors"], true], ["requests-are-slow", "Requests are slow", ["slow"], true], ["the-queue-grows", "The queue grows", ["slow", "backlog"], true], ["memory-grows-with-the-backlog", "Memory grows with the backlog", ["memory", "backlog"], true], ["connection-pool-empty", "Connection pool empty", ["timeout", "errors", "cpu_low"], true], ["calls-time-out", "Calls time out", ["timeout"], true], ["connections-fail", "Connections fail", ["connect"], true], ["errors", "Errors", ["errors"], true], ["writes-fail", "Writes fail", ["disk", "errors"], true], ["fork-fails", "fork fails", ["fork"], true], ["retries", "Retries", ["amplified", "timeout", "errors"], true], ["overload", "Overload", ["slow", "cpu_high", "persists", "amplified"], true], ["probes-fail", "Probes fail", ["unready"], true], ["containers-restart", "Containers restart", ["restarts"], true], ["cold-starts", "Cold starts", ["new", "slow"], true], ["oom-kill", "OOM kill", ["oomkilled", "restarts"], true], ["fewer-ready-replicas", "Fewer ready replicas", ["unready", "errors"], true], ["node-short-of-memory", "Node short of memory", ["pressure", "memory"], true], ["node-short-of-disk", "Node short of disk", ["pressure", "disk"], true], ["pods-are-evicted", "Pods are evicted", ["evicted"], true], ["pods-move-to-other-nodes", "Pods move to other nodes", ["new", "evicted"], true]]</script>
 </div>
 
 Without the picker, start from the nearest symptom:
 
-[Not enough CPU on the node](#not-enough-cpu-on-the-node), [Connection tracking table full](#connection-tracking-table-full), [Out of source ports](#out-of-source-ports), [etcd is slow or has no quorum](#etcd-is-slow-or-has-no-quorum), [The API server is down or overloaded](#the-api-server-is-down-or-overloaded), [Reconciliation stops](#reconciliation-stops), [Cluster DNS is down](#cluster-dns-is-down), [Requests are slow](#requests-are-slow), [The queue grows](#the-queue-grows), [Memory grows with the backlog](#memory-grows-with-the-backlog), [Connection pool empty](#connection-pool-empty), [Calls time out](#calls-time-out), [Connections fail](#connections-fail), [Errors](#errors), [Writes fail](#writes-fail), [fork fails](#fork-fails), [Retries](#retries), [Overload](#overload), [Probes fail](#probes-fail), [Containers restart](#containers-restart), [Cold starts](#cold-starts), [OOM kill](#oom-kill), [Fewer ready replicas](#fewer-ready-replicas), [Node short of memory](#node-short-of-memory), [Node short of disk](#node-short-of-disk), [Pods are evicted](#pods-are-evicted), [Pods move to other nodes](#pods-move-to-other-nodes).
+[Not enough CPU on the node](#not-enough-cpu-on-the-node), [Lost DNS packets](#lost-dns-packets), [Disk filling up](#disk-filling-up), [Connection tracking table full](#connection-tracking-table-full), [Out of source ports](#out-of-source-ports), [Node lost](#node-lost), [etcd is slow or has no quorum](#etcd-is-slow-or-has-no-quorum), [The API server is down or overloaded](#the-api-server-is-down-or-overloaded), [Reconciliation stops](#reconciliation-stops), [Cluster DNS is down](#cluster-dns-is-down), [Requests are slow](#requests-are-slow), [The queue grows](#the-queue-grows), [Memory grows with the backlog](#memory-grows-with-the-backlog), [Connection pool empty](#connection-pool-empty), [Calls time out](#calls-time-out), [Connections fail](#connections-fail), [Errors](#errors), [Writes fail](#writes-fail), [fork fails](#fork-fails), [Retries](#retries), [Overload](#overload), [Probes fail](#probes-fail), [Containers restart](#containers-restart), [Cold starts](#cold-starts), [OOM kill](#oom-kill), [Fewer ready replicas](#fewer-ready-replicas), [Node short of memory](#node-short-of-memory), [Node short of disk](#node-short-of-disk), [Pods are evicted](#pods-are-evicted), [Pods move to other nodes](#pods-move-to-other-nodes).
 
 ## Before you fix anything
 
 A chain that has closed into a loop holds itself up. Cut the loop first, then
-remove the cause. The graph as drawn has 113 loops, and cutting at
-3 places breaks all of them; a real system may have others:
-[Cold starts](#cold-starts), [Pods are evicted](#pods-are-evicted), [Overload](#overload).
+remove the cause. The graph as drawn has 675 loops, and cutting at
+4 places breaks all of them; a real system may have others:
+[Disk filling up](#disk-filling-up), [Node short of memory](#node-short-of-memory), [Overload](#overload), [Requests are slow](#requests-are-slow).
 
 ## CPU limit too low
 
 **Confirm:** `nr_throttled` rising in the cgroup's `cpu.stat`.
 
-**You have reached a root cause.**
-
-If you came here from the picker, check first.
-Run:
+**Check it.** If the room before sent you here, you have done this. If you came from the picker, run:
 
    ```sh
    # Linux
@@ -88,7 +85,8 @@ Run:
    kubectl exec $POD -- sh -c 'cd /sys/fs/cgroup && grep . *.pressure cpu.stat memory.events pids.events'
    ```
 
-You should see: `nr_throttled` rises between two runs. If not, this is the wrong room.
+- `nr_throttled` rises between two runs: **you have reached a root cause.**
+- If not, this is the wrong room: go back, or [tick what you see](#where-are-you).
 
 **Cut here:** raise or remove the CPU limit.
 **It can backfire:** watch for [Not enough CPU on the node](#not-enough-cpu-on-the-node).
@@ -125,10 +123,7 @@ You should see: `nr_throttled` rises between two runs. If not, this is the wrong
 
 **Confirm:** `memory.pressure`; `high` rising in `memory.events`.
 
-**You have reached a root cause.**
-
-If you came here from the picker, check first.
-Run:
+**Check it.** If the room before sent you here, you have done this. If you came from the picker, run:
 
    ```sh
    # Linux
@@ -137,7 +132,8 @@ Run:
    kubectl exec $POD -- sh -c 'cd /sys/fs/cgroup && grep . *.pressure cpu.stat memory.events pids.events'
    ```
 
-You should see: `memory.pressure` is high, or `high` rises in `memory.events`. If not, this is the wrong room.
+- `memory.pressure` is high, or `high` rises in `memory.events`: **you have reached a root cause.**
+- If not, this is the wrong room: go back, or [tick what you see](#where-are-you).
 
 **Cut here:** raise the memory limit or shrink the working set.
 **It can backfire:** watch for [Node short of memory](#node-short-of-memory).
@@ -148,10 +144,7 @@ You should see: `memory.pressure` is high, or `high` rises in `memory.events`. I
 
 **Confirm:** `io.pressure`; processes in state `D`.
 
-**You have reached a root cause.**
-
-If you came here from the picker, check first.
-Run:
+**Check it.** If the room before sent you here, you have done this. If you came from the picker, run:
 
    ```sh
    # Linux
@@ -160,7 +153,8 @@ Run:
    kubectl exec $POD -- sh -c 'cd /sys/fs/cgroup && grep . *.pressure cpu.stat memory.events pids.events'
    ```
 
-You should see: `io.pressure` is high. If not, this is the wrong room.
+- `io.pressure` is high: **you have reached a root cause.**
+- If not, this is the wrong room: go back, or [tick what you see](#where-are-you).
 
 **Cut here:** move the load off that volume, or get a faster one.
 
@@ -170,10 +164,7 @@ You should see: `io.pressure` is high. If not, this is the wrong room.
 
 **Confirm:** the dependency's latency, measured by its caller.
 
-**You have reached a root cause.**
-
-If you came here from the picker, check first.
-Run:
+**Check it.** If the room before sent you here, you have done this. If you came from the picker, run:
 
    ```sh
    # Linux
@@ -182,7 +173,8 @@ Run:
    kubectl exec $POD -- curl -s -o /dev/null -w '%{time_connect} %{time_total}\n' $URL
    ```
 
-You should see: with `$URL` on the dependency, most of the total comes after connecting. If not, this is the wrong room.
+- with `$URL` on the dependency, most of the total comes after connecting: **you have reached a root cause.**
+- If not, this is the wrong room: go back, or [tick what you see](#where-are-you).
 
 **Cut here:** a deadline and a circuit breaker on the calls.
 **It can backfire:** watch for [Errors](#errors).
@@ -193,10 +185,22 @@ You should see: with `$URL` on the dependency, most of the total comes after con
 
 **Confirm:** lookups that take 5 s; drop counters.
 
-**You have reached a root cause.**
+**Why is this happening?** Run these in order, and follow the first answer that fits. Causes that can feed themselves come first.
 
-If you came here from the picker, check first.
-Run:
+1. Run:
+
+   ```sh
+   # Linux
+   grep '^Udp:' /proc/net/snmp
+   # Kubernetes, on the resolver's node
+   nsenter -t $(pidof -s coredns) -n grep '^Udp:' /proc/net/snmp
+   ```
+
+   - `RcvbufErrors` climbs between two runs while callers retry: [Retries](#retries)
+
+If none of these fits, the trouble may start here.
+
+**Check it.** If the room before sent you here, you have done this. If you came from the picker, run:
 
    ```sh
    # Linux
@@ -205,20 +209,20 @@ Run:
    time kubectl exec $POD -- getent hosts kubernetes.default.svc.cluster.local
    ```
 
-You should see: some lookups take about 5 s. If not, this is the wrong room.
+- some lookups take about 5 s: **you have reached a root cause.**
+- If not, this is the wrong room: go back, or [tick what you see](#where-are-you).
 
 **Cut here:** find the drop; lower `ndots`, or cache on the node.
 
 **The mechanism:** [the chapter](dns.md).
 
+*This is on a feedback loop. Removing what started it may not stop it.*
+
 ## Lost packets
 
 **Confirm:** `TcpRetransSegs` in `nstat`; drop reasons.
 
-**You have reached a root cause.**
-
-If you came here from the picker, check first.
-Run:
+**Check it.** If the room before sent you here, you have done this. If you came from the picker, run:
 
    ```sh
    # Linux
@@ -227,7 +231,8 @@ Run:
    kubectl exec $POD -- grep -E '^(Tcp|Udp):' /proc/net/snmp
    ```
 
-You should see: `RetransSegs` climbs between two runs. If not, this is the wrong room.
+- `RetransSegs` climbs between two runs: **you have reached a root cause.**
+- If not, this is the wrong room: go back, or [tick what you see](#where-are-you).
 
 **Cut here:** fix what the drop reason names.
 
@@ -237,11 +242,10 @@ You should see: `RetransSegs` climbs between two runs. If not, this is the wrong
 
 **Confirm:** a profile or the runtime's GC log, CPU not throttled.
 
-**You have reached a root cause.**
+**Check it.** If the room before sent you here, you have done this. If you came from the picker, look in your own metrics: the runtime's GC log or a profile.
 
-If you came here from the picker, check first.
-In your own metrics: the runtime's GC log or a profile.
-You should see: long pauses while CPU is not throttled. If not, this is the wrong room.
+- long pauses while CPU is not throttled: **you have reached a root cause.**
+- If not, this is the wrong room: go back, or [tick what you see](#where-are-you).
 
 **Cut here:** fix the code or give the runtime more memory.
 **It can backfire:** watch for [Node short of memory](#node-short-of-memory).
@@ -252,10 +256,7 @@ You should see: long pauses while CPU is not throttled. If not, this is the wron
 
 **Confirm:** `anon` in `memory.stat` rising at a steady load.
 
-**You have reached a root cause.**
-
-If you came here from the picker, check first.
-Run:
+**Check it.** If the room before sent you here, you have done this. If you came from the picker, run:
 
    ```sh
    # Linux
@@ -264,7 +265,8 @@ Run:
    kubectl exec $POD -- grep -E '^(anon|file) ' /sys/fs/cgroup/memory.stat
    ```
 
-You should see: `anon` climbs while the load is steady. If not, this is the wrong room.
+- `anon` climbs while the load is steady: **you have reached a root cause.**
+- If not, this is the wrong room: go back, or [tick what you see](#where-are-you).
 
 **Cut here:** roll back; restarting only delays it.
 
@@ -274,10 +276,22 @@ You should see: `anon` climbs while the load is steady. If not, this is the wron
 
 **Confirm:** `df -h`, `df -i`, deleted files still open.
 
-**You have reached a root cause.**
+**Why is this happening?** Run these in order, and follow the first answer that fits. Causes that can feed themselves come first.
 
-If you came here from the picker, check first.
-Run:
+1. Run:
+
+   ```sh
+   # Linux
+   du -xah /var/log | sort -h | tail -5
+   # Kubernetes, on the node
+   du -ah /var/log/pods | sort -h | tail -5
+   ```
+
+   - the biggest files are logs, and they are full of errors: [Errors](#errors)
+
+If none of these fits, the trouble may start here.
+
+**Check it.** If the room before sent you here, you have done this. If you came from the picker, run:
 
    ```sh
    # Linux
@@ -286,20 +300,20 @@ Run:
    kubectl exec $POD -- sh -c 'df -h; df -i'
    ```
 
-You should see: a filesystem near 100%, in bytes or inodes. If not, this is the wrong room.
+- a filesystem near 100%, in bytes or inodes: **you have reached a root cause.**
+- If not, this is the wrong room: go back, or [tick what you see](#where-are-you).
 
 **Cut here:** delete or rotate, and cap what the writer may use.
 
 **The mechanism:** [the chapter](disk_full.md).
 
+*This is on a feedback loop. Removing what started it may not stop it.*
+
 ## Process or thread leak
 
 **Confirm:** `max` rising in `pids.events`.
 
-**You have reached a root cause.**
-
-If you came here from the picker, check first.
-Run:
+**Check it.** If the room before sent you here, you have done this. If you came from the picker, run:
 
    ```sh
    # Linux
@@ -308,7 +322,8 @@ Run:
    kubectl exec $POD -- sh -c 'cd /sys/fs/cgroup && grep . *.pressure cpu.stat memory.events pids.events'
    ```
 
-You should see: `max` above 0 in `pids.events`. If not, this is the wrong room.
+- `max` above 0 in `pids.events`: **you have reached a root cause.**
+- If not, this is the wrong room: go back, or [tick what you see](#where-are-you).
 
 **Cut here:** reap the children; restart the Pod to buy time.
 **It can backfire:** watch for [Cold starts](#cold-starts).
@@ -319,10 +334,7 @@ You should see: `max` above 0 in `pids.events`. If not, this is the wrong room.
 
 **Confirm:** the count of `/proc/PID/fd` against `Max open files` in `/proc/PID/limits`.
 
-**You have reached a root cause.**
-
-If you came here from the picker, check first.
-Run:
+**Check it.** If the room before sent you here, you have done this. If you came from the picker, run:
 
    ```sh
    # Linux
@@ -331,7 +343,8 @@ Run:
    kubectl exec $POD -- sh -c 'ls /proc/1/fd | wc -l; grep "open files" /proc/1/limits'
    ```
 
-You should see: the count is close to the limit. If not, this is the wrong room.
+- the count is close to the limit: **you have reached a root cause.**
+- If not, this is the wrong room: go back, or [tick what you see](#where-are-you).
 
 **Cut here:** close what is opened; restart the Pod to buy time.
 **It can backfire:** watch for [Cold starts](#cold-starts).
@@ -372,10 +385,31 @@ You should see: the count is close to the limit. If not, this is the wrong room.
 
 **Confirm:** the node is `NotReady` and its Lease is stale.
 
-**You have reached a root cause.**
+**Why is this happening?** Run these in order, and follow the first answer that fits. Causes that can feed themselves come first.
 
-If you came here from the picker, check first.
-Run:
+1. Run:
+
+   ```sh
+   # Linux
+   cat /proc/pressure/cpu; journalctl -k | grep -E 'soft lockup|blocked for more than'
+   # Kubernetes, on the node
+   cat /proc/pressure/cpu; journalctl -u kubelet | grep 'PLEG is not healthy' | tail -5
+   ```
+
+   - `some` CPU pressure is high, and the node stalls or `PLEG is not healthy`: [Not enough CPU on the node](#not-enough-cpu-on-the-node)
+2. Run:
+
+   ```sh
+   # Linux, with or without Kubernetes
+   dmesg -T | grep -E 'conntrack|Out of memory|I/O error|blocked for more than'
+   ```
+
+   - `Out of memory` naming `kubelet` or `containerd`, or tasks `blocked for more than` 120 s: [Node short of memory](#node-short-of-memory)
+   - **skip ahead:** `nf_conntrack: table full`: [Connection tracking table full](#connection-tracking-table-full)
+
+If none of these fits, the trouble may start here.
+
+**Check it.** If the room before sent you here, you have done this. If you came from the picker, run:
 
    ```sh
    # Linux
@@ -384,27 +418,28 @@ Run:
    kubectl get pods -A -o wide
    ```
 
-You should see: Pods on one node are `Unknown` or `Terminating`. If not, this is the wrong room.
+- Pods on one node are `Unknown` or `Terminating`: **you have reached a root cause.**
+- If not, this is the wrong room: go back, or [tick what you see](#where-are-you).
 
 **Cut here:** replace the node; keep spare room for its Pods.
 
 **The mechanism:** [the chapter](leases.md).
 
+*This is on a feedback loop. Removing what started it may not stop it.*
+
 ## Bad rollout
 
 **Confirm:** errors begin with the new ReplicaSet.
 
-**You have reached a root cause.**
-
-If you came here from the picker, check first.
-Run:
+**Check it.** If the room before sent you here, you have done this. If you came from the picker, run:
 
    ```sh
    # Kubernetes only
    kubectl get rs -n $NS --sort-by=.metadata.creationTimestamp
    ```
 
-You should see: a new ReplicaSet from just before it began. If not, this is the wrong room.
+- a new ReplicaSet from just before it began: **you have reached a root cause.**
+- If not, this is the wrong room: go back, or [tick what you see](#where-are-you).
 
 **Cut here:** `kubectl rollout undo`.
 **It can backfire:** watch for [Cold starts](#cold-starts).
@@ -417,17 +452,15 @@ You should see: a new ReplicaSet from just before it began. If not, this is the 
 
 **Confirm:** `openssl x509 -noout -enddate`.
 
-**You have reached a root cause.**
-
-If you came here from the picker, check first.
-Run:
+**Check it.** If the room before sent you here, you have done this. If you came from the picker, run:
 
    ```sh
    # Linux, with or without Kubernetes
    openssl s_client -connect $HOST:443 </dev/null 2>/dev/null | openssl x509 -noout -enddate
    ```
 
-You should see: `notAfter` is in the past. If not, this is the wrong room.
+- `notAfter` is in the past: **you have reached a root cause.**
+- If not, this is the wrong room: go back, or [tick what you see](#where-are-you).
 
 **Cut here:** renew it, and check that the server reloaded it.
 
@@ -437,10 +470,7 @@ You should see: `notAfter` is in the past. If not, this is the wrong room.
 
 **Confirm:** `401` or `403` naming a `system:serviceaccount:`, or `Permission denied` to a daemon's own user.
 
-**You have reached a root cause.**
-
-If you came here from the picker, check first.
-Run:
+**Check it.** If the room before sent you here, you have done this. If you came from the picker, run:
 
    ```sh
    # Linux
@@ -449,7 +479,8 @@ Run:
    kubectl logs $POD --tail=200
    ```
 
-You should see: `401`, `403` or `Permission denied` for the service's own account. If not, this is the wrong room.
+- `401`, `403` or `Permission denied` for the service's own account: **you have reached a root cause.**
+- If not, this is the wrong room: go back, or [tick what you see](#where-are-you).
 
 **Cut here:** restore its binding or file permissions; make the client reread a rotated token.
 
@@ -461,10 +492,7 @@ You should see: `401`, `403` or `Permission denied` for the service's own accoun
 
 **Confirm:** `401` or `403` from a service that neither Kubernetes nor the host runs.
 
-**You have reached a root cause.**
-
-If you came here from the picker, check first.
-Run:
+**Check it.** If the room before sent you here, you have done this. If you came from the picker, run:
 
    ```sh
    # Linux
@@ -473,7 +501,8 @@ Run:
    kubectl logs $POD --tail=200
    ```
 
-You should see: `401`, `403` or `invalid API key` from somebody else's service. If not, this is the wrong room.
+- `401`, `403` or `invalid API key` from somebody else's service: **you have reached a root cause.**
+- If not, this is the wrong room: go back, or [tick what you see](#where-are-you).
 
 **Cut here:** check the key or password that is actually sent, and its expiry; a Secret in an environment variable is read only when the container starts.
 
@@ -483,10 +512,7 @@ You should see: `401`, `403` or `invalid API key` from somebody else's service. 
 
 **Confirm:** small requests work, large ones hang.
 
-**You have reached a root cause.**
-
-If you came here from the picker, check first.
-Run:
+**Check it.** If the room before sent you here, you have done this. If you came from the picker, run:
 
    ```sh
    # Linux
@@ -495,7 +521,8 @@ Run:
    kubectl logs $POD --tail=200
    ```
 
-You should see: large transfers time out while small requests succeed. If not, this is the wrong room.
+- large transfers time out while small requests succeed: **you have reached a root cause.**
+- If not, this is the wrong room: go back, or [tick what you see](#where-are-you).
 
 **Cut here:** set one MTU along the path.
 
@@ -505,11 +532,10 @@ You should see: large transfers time out while small requests succeed. If not, t
 
 **Confirm:** the request rate at the front door.
 
-**You have reached a root cause.**
+**Check it.** If the room before sent you here, you have done this. If you came from the picker, look in your own metrics: requests per second at the front door and at each dependency, against what each can serve.
 
-If you came here from the picker, check first.
-In your own metrics: requests per second at the front door and at each dependency, against what each can serve.
-You should see: front door requests rose first. If not, this is the wrong room.
+- front door requests rose first: **you have reached a root cause.**
+- If not, this is the wrong room: go back, or [tick what you see](#where-are-you).
 
 **Cut here:** shed load early; add replicas if the dependencies can take them.
 **It can backfire:** watch for [Overload](#overload).
@@ -520,17 +546,15 @@ You should see: front door requests rose first. If not, this is the wrong room.
 
 **Confirm:** a Pod stays `Pending` or is never created, and the events say why.
 
-**You have reached a root cause.**
-
-If you came here from the picker, check first.
-Run:
+**Check it.** If the room before sent you here, you have done this. If you came from the picker, run:
 
    ```sh
    # Kubernetes only
    kubectl get events -n $NS --field-selector type=Warning
    ```
 
-You should see: `FailedScheduling`, `exceeded quota`, or a sandbox that gets no IP address. If not, this is the wrong room.
+- `FailedScheduling`, `exceeded quota`, or a sandbox that gets no IP address: **you have reached a root cause.**
+- If not, this is the wrong room: go back, or [tick what you see](#where-are-you).
 
 **Cut here:** raise the quota, add or free capacity, or widen the address range.
 
@@ -588,6 +612,14 @@ You should see: `FailedScheduling`, `exceeded quota`, or a sandbox that gets no 
 1. Run:
 
    ```sh
+   # Kubernetes, on a control plane node only
+   crictl ps -a --name 'etcd|kube-apiserver'
+   ```
+
+   - you cannot reach the node, or nothing on it runs: [Node lost](#node-lost)
+2. Run:
+
+   ```sh
    # Linux
    journalctl -u etcd | grep -E 'took too long|slow fdatasync|leader' | tail
    # Kubernetes, on a control plane node
@@ -595,14 +627,6 @@ You should see: `FailedScheduling`, `exceeded quota`, or a sandbox that gets no 
    ```
 
    - `took too long`, `slow fdatasync` or repeated leader changes: [etcd is slow or has no quorum](#etcd-is-slow-or-has-no-quorum)
-2. Run:
-
-   ```sh
-   # Kubernetes, on a control plane node only
-   crictl ps -a --name 'etcd|kube-apiserver'
-   ```
-
-   - you cannot reach the node, or nothing on it runs: [Node lost](#node-lost)
 3. Run:
 
    ```sh
@@ -721,15 +745,25 @@ You should see: `FailedScheduling`, `exceeded quota`, or a sandbox that gets no 
 
    ```sh
    # Linux
+   time getent hosts $NAME
+   # Kubernetes
+   time kubectl exec $POD -- getent hosts kubernetes.default.svc.cluster.local
+   ```
+
+   - some lookups take about 5 s: [Lost DNS packets](#lost-dns-packets)
+3. Run:
+
+   ```sh
+   # Linux
    systemctl show -p NRestarts -p ActiveEnterTimestamp $UNIT
    # Kubernetes
    kubectl get pods -A -o wide
    ```
 
    - the slow Pods are the young ones: [Cold starts](#cold-starts)
-3. In your own metrics: requests per second at the front door and at each dependency, against what each can serve.
+4. In your own metrics: requests per second at the front door and at each dependency, against what each can serve.
    - offered load is above capacity: [Overload](#overload)
-4. Run:
+5. Run:
 
    ```sh
    # Linux
@@ -739,16 +773,6 @@ You should see: `FailedScheduling`, `exceeded quota`, or a sandbox that gets no 
    ```
 
    - with `$URL` on the dependency, most of the total comes after connecting: [Slow dependency](#slow-dependency)
-5. Run:
-
-   ```sh
-   # Linux
-   time getent hosts $NAME
-   # Kubernetes
-   time kubectl exec $POD -- getent hosts kubernetes.default.svc.cluster.local
-   ```
-
-   - some lookups take about 5 s: [Lost DNS packets](#lost-dns-packets)
 6. Run:
 
    ```sh
@@ -1059,6 +1083,8 @@ You should see: `FailedScheduling`, `exceeded quota`, or a sandbox that gets no 
 
 **The mechanism:** [the chapter](disk_full.md).
 
+*This is on a feedback loop. Removing what started it may not stop it.*
+
 ## `fork` fails
 
 **Confirm:** `Resource temporarily unavailable`.
@@ -1367,6 +1393,8 @@ You should see: `FailedScheduling`, `exceeded quota`, or a sandbox that gets no 
 **Without Kubernetes:** the condition is the kubelet's. Linux fails the write.
 
 **The mechanism:** [the chapter](eviction.md).
+
+*This is on a feedback loop. Removing what started it may not stop it.*
 
 ## Pods are evicted
 

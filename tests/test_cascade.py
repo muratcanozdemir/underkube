@@ -5,7 +5,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from cascade import CAUSED_BY, GRAPH, NODES, SIGNS, TAGS, fewest_cuts, loops, page
+from cascade import ALSO_ROOT, CAUSED_BY, GRAPH, NODES, SIGNS, TAGS, fewest_cuts, loops, page
 from evidence import CAUSE, COMMANDS, LINK, OWN, SIGNATURES, WITHOUT, evidence
 
 
@@ -45,7 +45,18 @@ class CascadeTest(unittest.TestCase):
         for node in GRAPH:
             title = NODES[node][0]
             room = next(r for r in rooms if r.startswith(title + "\n"))
-            self.assertTrue("```sh" in room or "In your own metrics" in room, title)
+            self.assertTrue("```sh" in room or "your own metrics" in room, title)
+
+    def test_no_verdict_before_its_check(self):
+        for room in page().split("\n## ")[1:]:
+            title, _, body = room.partition("\n")
+            if "root cause.**" in body:
+                before = body[:body.index("root cause.**")]
+                self.assertTrue("```sh" in before or "your own metrics" in before, title)
+
+    def test_rooms_that_are_also_roots_have_causes(self):
+        for node in ALSO_ROOT:
+            self.assertTrue(CAUSED_BY[node], node)
 
     def test_signatures_name_commands_and_rooms(self):
         for key, _, node in SIGNATURES:
