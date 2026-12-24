@@ -28,8 +28,8 @@ run it, and use a virtual machine if the machine matters.
 
 `k8s/run.sh` refuses to run unless the current context is `kind-underkube`. It
 deletes what is in the `underkube` namespace before and after each experiment,
-and the DNS one edits and then restores the CoreDNS configuration, and the swap one
-the kubelet's.
+and the DNS one edits and then restores the CoreDNS configuration, and the swap and
+eviction ones the kubelet's.
 
 `make cluster` also removes the DNS search domains that the node copies from
 your machine, so that they do not turn up in Pods, or in saved output. It also

@@ -50,11 +50,22 @@ const rules = {
   "k8s/api": [[/version: 1 \(\d+\)/, "version: 1 (N)"], [/_[0-9a-f-]{36}/, "_UUID"]],
   "k8s/bpf_nodes": [[/10\.244\.\d+\.\d+/g, "POD"], [/172\.\d+\.\d+\.\d+/, "NODE"], [/veth[0-9a-f]{8}/, "vethX"]],
   "k8s/bpf_runqlat": runqueue,
+  // Under the low limit, how much gets through and how many replicas are ready
+  // at that moment are chance. With the high one, everything does.
+  "k8s/cascade": [
+    [/^(answered within 1 s:) (?!100%)\d+%$/, "$1 N%"], [/^ready replicas: [0-2] of 3$/, "ready replicas: N of 3"],
+    [/stopped in [1-9]\d* of \d+/, "stopped in N of M"], [/stopped in 0 of \d+/, "stopped in 0 of M"],
+  ],
   "k8s/bpf_service": [[/10\.96\.\d+\.\d+/, "CLUSTERIP"], [/10\.244\.0\.\d+/g, "POD"]],
   "k8s/configmap": [[/took \d+ s/, "took N s"], [/\.\.\d{4}_[\d_]+\.\d+/g, "..STAMP"]],
   // Which restart is caught waiting is chance, and the delay grows with it.
   "k8s/crashloop": [[/^restarts=\d+/, "restarts=N"], [/^back-off [\dms]+ /, "back-off T "]],
   "k8s/mesh": [[/10\.96\.\d+\.\d+/, "CLUSTERIP"], [/^127\.0\.0\.1:\d+ asked/, "127.0.0.1:P asked"]],
+  // What each process holds, and what was free on the node, depend on the machine.
+  "k8s/eviction": [
+    [/holds \d+ MiB/, "holds N MiB"], [/quantity: \d+\w+, available: \d+\w+\./, "quantity: N, available: N."],
+    [/was using \d+Ki/, "was using N"],
+  ],
   "k8s/imagepull": [[/ \d+s$/, " AGE"], [/on [\d.]+:53/, "on RESOLVER:53"]],
   "k8s/pending": [[/\(\d+%\)/g, "(N%)"]],
   "k8s/pod": [...namespaces, [/^(pause processes:) \d+/, "$1 N"]],
