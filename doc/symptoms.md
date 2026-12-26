@@ -25,6 +25,7 @@
 | `Cannot assign requested address` | source ports | [TCP](tcp.md) |
 | Certificate error | chain, name, clock | [TLS](tls.md) |
 | 502, 503, 504 | the proxy's log, endpoints, timeouts | [5xx](http_errors.md) |
+| `exec format error` | the file's machine, `uname -m` | [Restarts](restarts.md#a-program-built-for-another-machine) |
 | `ImagePullBackOff` | the event's message | [Restarts](restarts.md#imagepullbackoff) |
 | `401`, `403`, webhook or policy refusal | identity, RBAC, admission | [Refused requests](api_requests.md) |
 | A field nobody wrote | mutating policies and webhooks | [Refused requests](api_requests.md) |

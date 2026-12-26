@@ -1,0 +1,5 @@
+last exit=255 reason=Error
+$ kubectl logs foreign
+exec /work/foreign: exec format error
+$ kubectl get node -o jsonpath={..nodeInfo.architecture}
+amd64

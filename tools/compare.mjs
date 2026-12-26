@@ -34,6 +34,8 @@ const rules = {
     [/[\d.]+ CPU-seconds in/, "N CPU-seconds in"], [/pause \d+ ms/, "pause N ms"],
     [/^(usage_usec|nr_periods|nr_throttled|throttled_usec) \d+$/, "$1 N"], [/^([ab]): [\d.]+/, "$1: N"],
   ],
+  // The machine that runs it: x86-64 in a container, 32-bit x86 in the browser.
+  "lab/exec_format": [[/^uname -m: \w+$/, "uname -m: M"], [/^(\/bin\/true is built for machine) \d+$/, "$1 N"]],
   "lab/memory": [
     [/charged: \d+ MiB/, "charged: N MiB"], [/^(max|file) \d+$/, "$1 N"],
     [/^(memory\.current:|the file is still there:) \d+/, "$1 N"],
