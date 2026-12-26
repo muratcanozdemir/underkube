@@ -1,0 +1,6 @@
+uname -m: x86_64
+/bin/true is built for machine 62
+/tmp/foreign is built for machine 183
+execve: errno 8, Exec format error
+sh: 1: /tmp/foreign: Exec format error
+exit status 126

@@ -69,6 +69,45 @@ container:
 An exit code of 127 means the command was not found, and 126 that it could not
 be executed; both come before your program runs at all.
 
+## A program built for another machine
+
+The file is there and is executable, and the kernel still cannot start it. The
+usual way to get one is to build an image on an ARM laptop and run it on x86
+nodes.
+
+### Without Kubernetes
+
+```sh
+{{#include ../lab/exec_format.sh}}
+```
+
+```text
+{{#include ../lab/out/exec_format.txt}}
+```
+
+<div class="vm-lab" data-lab="exec_format"></div>
+
+The two files differ in the two bytes that name the machine, and only the one
+that does not match is refused. `ENOEXEC` comes from `execve` itself, so none of
+the program has run. It is not a missing file or a permission: those are other
+errors. A machine with an emulator registered in `/proc/sys/fs/binfmt_misc` may
+run the foreign file after all.
+
+### In Kubernetes
+
+```sh
+{{#include ../k8s/exec_format.sh}}
+```
+
+```text
+{{#include ../k8s/out/exec_format.txt}}
+```
+
+The line in the log is the runtime's, not the program's, and it is what tells
+this apart from a program that started and failed. The exit status is not the
+shell's 126, so go by the message. Compare the node's architecture with the
+platforms the image was built for, and build for the node's.
+
 ## ImagePullBackOff
 
 The same waiting, for an image that cannot be fetched. No process of yours has
