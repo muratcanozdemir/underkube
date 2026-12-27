@@ -29,6 +29,14 @@
 link. Before publishing output, check it for names from your own machine or
 network.
 
+# Adding a drill
+
+`lab/drill_NAME.sh` breaks the machine and leaves a shell (see `lab/drill.sh`),
+and `lab/drill_NAME.solved.sh` shows it broken, repairs it and checks again, so
+that CI proves both. `check` tests the machine, not what was typed. The cause
+is more than one step from the symptom. Add the `.solved` name to the `Makefile`
+and the drill to `doc/drills.md`.
+
 # Scope
 
 The book teaches Kubernetes from the Linux kernel upwards, so that a reader can

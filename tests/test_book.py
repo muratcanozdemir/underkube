@@ -66,7 +66,7 @@ class BookTest(unittest.TestCase):
 
     def test_every_chapter_says_how_to_diagnose_and_ends_on_a_change(self):
         front = {"SUMMARY.md", "introduction.md", "method.md", "running.md", "symptoms.md",
-                 "principles.md", "licenses.md"}
+                 "principles.md", "licenses.md", "drills.md"}
         for name, text in pages().items():
             if name not in front:
                 with self.subTest(page=name):

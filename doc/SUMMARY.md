@@ -69,6 +69,7 @@
 
 - [Retries and cascading failure](retries.md)
 - [Runbook: choose your own outage](runbook.md)
+- [Broken machines](drills.md)
 - [Principles](principles.md)
 
 ---

@@ -78,7 +78,7 @@ for (const file of pages) {
   await page.close();
 }
 // The Linux lab: the buttons on two pages, the second button reusing the machine.
-for (const [file, labs] of [["memory", [["memory", "still charged"]]], ["tcp", [["tcp", "TcpExtListenDrops: 4"], ["ports", "to port 8002: 10 connections"]]], ["ebpf", [["bpf_forward", "dev wire via 192.168.50.2: 3 packets"]]]]) {
+for (const [file, labs] of [["memory", [["memory", "still charged"]]], ["tcp", [["tcp", "TcpExtListenDrops: 4"], ["ports", "to port 8002: 10 connections"]]], ["ebpf", [["bpf_forward", "dev wire via 192.168.50.2: 3 packets"]]], ["drills", [["drill_memory", "Type 'check' to test your repair"]]]]) {
   const page = await browser.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));

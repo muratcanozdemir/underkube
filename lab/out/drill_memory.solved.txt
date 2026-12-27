@@ -1,0 +1,16 @@
+== as you find it ==
+ok   the limit is still 64 MiB
+ok   the report writer is running
+ok   the cleaner is running
+FAIL the worker finishes
+not yet
+
+== the repair ==
+the cleaner removes *.tmp, and the writer writes *.dat:
+rm -f /mnt/*.dat
+
+ok   the limit is still 64 MiB
+ok   the report writer is running
+ok   the cleaner is running
+ok   the worker finishes
+repaired
