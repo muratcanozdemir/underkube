@@ -1,0 +1,22 @@
+== as you find it ==
+ok   the application is running
+ok   the rotator is running
+FAIL the log is being written
+FAIL /mnt stays under 12 MiB for 15 s
+not yet
+
+== the repair ==
+the rotator removed the log without telling the writer, which still has it open:
+# Throw the log away once it passes 4 MiB.
+if [ "$(stat -c %s /mnt/app.log 2>/dev/null || echo 0)" -gt 4194304 ]; then
+	rm /mnt/app.log
+	kill -HUP "$(cat /tmp/drill/writer.pid)"
+fi
+and, once, for the file already lost:
+kill -HUP "$(cat /tmp/drill/writer.pid)"
+
+ok   the application is running
+ok   the rotator is running
+ok   the log is being written
+ok   /mnt stays under 12 MiB for 15 s
+repaired

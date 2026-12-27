@@ -1,0 +1,14 @@
+== as you find it ==
+ok   the server is the one you found
+FAIL the log is being collected
+FAIL twenty calls in a row are answered
+not yet
+
+== the repair ==
+the log collector is stopped, so the pipe filled and the server waits in write:
+kill -CONT "$(cat /tmp/drill/shipper.pid)"
+
+ok   the server is the one you found
+ok   the log is being collected
+ok   twenty calls in a row are answered
+repaired

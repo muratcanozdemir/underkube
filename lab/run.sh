@@ -3,5 +3,8 @@
 # namespaces and cgroups without touching the host's. Usage: lab/run.sh NAME
 set -eu
 dir=$(cd "$(dirname "$0")" && pwd)
-exec docker run --rm --privileged --cgroupns=private -v "$dir:/lab:ro" \
+# A drill leaves you in a shell, when there is somebody to type into it.
+tty=
+if [ -t 0 ] && [ -t 1 ]; then tty=-it; fi
+exec docker run --rm $tty --privileged --cgroupns=private -v "$dir:/lab:ro" \
 	underkube-lab sh "/lab/$1.sh"
