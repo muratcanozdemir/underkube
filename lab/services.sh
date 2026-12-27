@@ -55,6 +55,16 @@ echo '== what the node remembers about one of them =='
 entry
 
 echo
+echo '== web1 calls the Service that it is behind =='
+for i in 1 2; do in_pod web1 python3 -c "$get"; done
+echo '-- and with the masquerade taken away --'
+nft flush chain ip services postrouting
+conntrack -F >/dev/null 2>&1
+for i in 1 2; do in_pod web1 python3 -c "$get" 2>&1 | tail -1; done
+nft add rule ip services postrouting ct status dnat ip saddr 10.244.0.0/24 masquerade
+conntrack -F >/dev/null 2>&1
+
+echo
 echo '== the address answers no ping: there is nothing there =='
 in_pod client ping -c 1 -W 1 10.96.0.10 | grep transmitted
 
