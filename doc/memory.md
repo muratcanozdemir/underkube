@@ -43,7 +43,9 @@ had been killed.
 ## In Kubernetes
 
 The kubelet writes the limit into `memory.max`. The `OOMKilled` reason is the
-runtime reporting that the kernel's counter moved.
+runtime reporting that the kernel's counter moved. It does not always notice:
+the same kill is now and then reported as `Error`, with 137. So `OOMKilled` is
+evidence of an OOM kill, and its absence does not rule one out.
 
 ```sh
 {{#include ../k8s/oom.sh}}

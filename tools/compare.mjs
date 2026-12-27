@@ -74,6 +74,8 @@ const rules = {
     [/was using \d+Ki/, "was using N"],
   ],
   "k8s/imagepull": [[/ \d+s$/, " AGE"], [/on [\d.]+:53/, "on RESOLVER:53"]],
+  // The restarts before the runtime reports the reason are not always one.
+  "k8s/oom": [[/^(hog: restarts=)[1-9]\d*/, "$1N"]],
   "k8s/pending": [[/\(\d+%\)/g, "(N%)"]],
   "k8s/pod": [...namespaces, [/^(pause processes:) \d+/, "$1 N"]],
   // How much the process holds, how many CPUs the node has and what else asks
