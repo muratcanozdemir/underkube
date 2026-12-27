@@ -130,3 +130,5 @@ does not resolve, a timeout, a `401` from the registry (credentials), a `404`
 In the demo, set `run_seconds = 600`. The container has now run long enough each
 time for the delay to be forgotten, so it starts again as soon as it exits: a
 fix at 400 s is picked up at 600 s, with no waiting added.
+
+<link rel="stylesheet" href="demo/vendor/@xterm/xterm/xterm.css">

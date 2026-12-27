@@ -7,15 +7,19 @@
 | Deletion takes 30 s | PID 1 and `SIGTERM` | [Signals](signals.md) |
 | `CrashLoopBackOff` | `logs --previous`, `lastState` | [Restarts](restarts.md) |
 | Limits changed without a restart, or a resize does nothing | `status...resources`, `PodResize*` conditions | [Resizing](resize.md) |
+| Pods with the same limits are treated differently when memory is short | QoS class, `oom_score_adj` | [QoS](qos.md) |
 | Slow, CPU looks low | `cpu.stat` throttling | [CPU](cpu.md) |
 | Restarts under load, probes failing | `cpu.stat` throttling, read twice | [CPU](cpu.md#in-kubernetes-a-limit-that-restarts-pods) |
 | Slow, nothing looks busy | `*.pressure` | [Pressure](pressure.md) |
 | `fork: Resource temporarily unavailable` | `pids.events` | [Process ids](pids.md) |
 | `Evicted` | node conditions, requests | [Eviction](eviction.md) |
+| A deleted file does not shrink the image, or written files vanish on restart | upper and lower directories | [Image layers](overlayfs.md) |
 | `No space left on device` | `df -i`, deleted open files | [A full disk](disk_full.md) |
+| Containers share `localhost` but not files, or a port is already in use | the Pod's namespaces | [Namespaces](namespaces.md) |
 | `Operation not permitted` | capabilities, seccomp, security module | [Security](security.md) |
 | Config change not seen | `subPath`, environment variable | [Mounts](mounts.md) |
 | `FailedMount`, hung I/O | driver, kernel log, `D` state | [Volumes](storage.md) |
+| Pods talk on one node and not across nodes | veth, routes, the overlay | [Pod network](pod_network.md) |
 | `Connection refused` | listener address and port | [Connections](connections.md) |
 | Connection timeout | drops, policy, routes, accept queue | [Connections](connections.md) |
 | Large transfers hang | MTU | [MTU](mtu.md) |
@@ -33,6 +37,8 @@
 | `cannot allocate all claims` | `ResourceClaim`, `ResourceSlice` | [Scheduling](scheduling.md) |
 | `Pending` | `FailedScheduling` reasons, requests | [Scheduling](scheduling.md) |
 | Rollout stuck | readiness, ReplicaSets | [Rollouts](rollouts.md) |
+| A deleted Pod comes back, or a change is undone | the owning controller | [Reconciliation](reconciliation.md) |
+| Replica count lags behind load, or swings | `kubectl describe hpa`, requests | [Autoscaling](autoscaling.md) |
 | `the object has been modified` | concurrent writers | [API server](watches.md) |
 | `NotReady` node | kubelet, its Lease, pressure | [Leases](leases.md) |
 | Stuck `Terminating` | finalizers, kubelet, `D` state | [Deletion](deletion.md) |

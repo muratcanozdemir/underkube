@@ -74,6 +74,19 @@ class BookTest(unittest.TestCase):
                     if name != "runbook.md":    # all of it is diagnosis
                         self.assertIn("\n## Diagnosing\n", text)
 
+    def test_every_chapter_is_in_the_symptom_index(self):
+        indexed = set(re.findall(r"\]\(([a-z_]+\.md)", pages()["symptoms.md"]))
+        for name, text in pages().items():
+            if "\n## Diagnosing\n" in text:
+                with self.subTest(page=name):
+                    self.assertIn(name, indexed)
+
+    def test_every_linux_demo_styles_its_terminal(self):
+        for name, text in pages().items():
+            if 'class="vm-lab"' in text:
+                with self.subTest(page=name):
+                    self.assertIn('href="demo/vendor/@xterm/xterm/xterm.css"', text)
+
     def test_summary_lists_every_page(self):
         listed = set(re.findall(r"\]\(([^)]+\.md)\)", (DOCS / "SUMMARY.md").read_text()))
         self.assertEqual(listed, set(pages()) - {"SUMMARY.md"})

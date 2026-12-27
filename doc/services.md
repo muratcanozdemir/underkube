@@ -28,9 +28,18 @@ One rule stands in for a Service with two backends:
 
 <div class="vm-lab" data-lab="services"></div>
 
-The first attempt is the fault called *asymmetric routing*, or the hairpin
-problem. It is why a Kubernetes node requires
-`net.bridge.bridge-nf-call-iptables` with bridge networking.
+The first attempt is the fault called *asymmetric routing*: the request went
+through the node's rules and the reply did not. It is why a Kubernetes node
+requires `net.bridge.bridge-nf-call-iptables` with bridge networking.
+
+A backend calling its own Service is a case of its own, often called
+*hairpin*. When the rule picks the caller, the packet comes back to it with its
+own address as the source, and the kernel drops a packet from outside that
+claims to be from itself. Without masquerade the other choice fails too, as the
+first attempt did, so both calls time out. `kube-proxy` marks a Pod's
+connections to itself for masquerade. Where the frame has to leave a bridge by
+the port it came in by, that port needs *hairpin mode* as well, which is for the
+network plugin to set.
 
 ## In Kubernetes
 
