@@ -22,14 +22,14 @@ jobs:
         with:
           persist-credentials: false
       - run: kind version && kubectl version --client
-      # k8s/swap.sh needs a machine with swap.
+      # k8s/swap.sh gives a container a share of the machine's swap. The share of
+      # what the runner comes with is small, and the container is sometimes killed.
       - run: |
-          if [ -z "$(swapon --noheadings)" ]; then
-            sudo fallocate -l 4G /underkube.swap
-            sudo chmod 600 /underkube.swap
-            sudo mkswap /underkube.swap
-            sudo swapon /underkube.swap
-          fi
+          sudo fallocate -l 8G /underkube.swap
+          sudo chmod 600 /underkube.swap
+          sudo mkswap /underkube.swap
+          sudo swapon /underkube.swap
+          swapon --show
       - run: make cluster cluster-two
       - run: make outputs
       - if: ${{ !cancelled() }}
