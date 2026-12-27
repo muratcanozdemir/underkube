@@ -1,0 +1,18 @@
+== the change to cpu.sh ==
+< echo '20000 100000' >$CG/app/cpu.max
+
+== quota 20 ms in every 100 ms (a limit of 200m) ==
+used 3.01 CPU-seconds in 3 s; longest pause 0 ms
+usage_usec 3011167
+nr_periods 0
+nr_throttled 0
+throttled_usec 0
+
+== weights: two busy processes on one CPU, 100 against 300 ==
+used 3.01 CPU-seconds in 4 s; longest pause 3 ms
+used 1.02 CPU-seconds in 4 s; longest pause 9 ms
+a: 1.0 CPU-seconds
+b: 3.0 CPU-seconds
+
+== weight 100 alone on that CPU: a request is not a ceiling ==
+used 2.01 CPU-seconds in 2 s; longest pause 0 ms

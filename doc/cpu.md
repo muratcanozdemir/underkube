@@ -113,8 +113,24 @@ container support, or the equivalent.
 
 ## Change one thing
 
-Keep the request and remove the limit: the throttling goes, and under
-contention the weights still protect the neighbours. What you lose is
-predictability, since the application now runs faster when the node is quiet.
+Take away the quota and leave the weights. Before you run it: what happens to
+`nr_throttled`, to the longest pause, and to the two that share a CPU?
+
+<div class="vm-lab" data-lab="cpu.change"></div>
+
+<details>
+<summary>What it prints</summary>
+
+```text
+{{#include ../lab/out/cpu.change.txt}}
+```
+
+</details>
+
+The heading still names the quota, but the line that set it is gone. No period
+was throttled and the long pauses went with them, while `b` still got about
+three times what `a` got. In a cluster this is keeping the request and removing
+the limit. What you lose is predictability, since the application now runs
+faster when the node is quiet.
 
 <link rel="stylesheet" href="demo/vendor/@xterm/xterm/xterm.css">

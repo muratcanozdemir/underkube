@@ -3,7 +3,8 @@
 
 LABS = signals exec_format namespaces capabilities seccomp memory cpu resize pids pressure overlayfs disk_full mounts frozen \
 	pod_network mtu services netpolicy tcp ports dns tls gateway \
-	bpf_forward bpf_service bpf_runqlat bpf_retransmits bpf_drops
+	bpf_forward bpf_service bpf_runqlat bpf_retransmits bpf_drops \
+	memory.change cpu.change services.change
 CLUSTER = oom cgroups resize pod termination sidecar crashloop exec_format cascade imagepull pending dns services configmap security \
 	netpolicy rollout finalizer api rbac admission claim swap eviction \
 	bpf_service bpf_runqlat mesh

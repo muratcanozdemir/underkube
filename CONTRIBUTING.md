@@ -20,7 +20,9 @@
 4. **Demos.** A ```` ```python,demo ```` block is editable and runnable in the
    page; `name = 5  # 0..10` gives it a slider.
    `<div class="vm-lab" data-lab="NAME"></div>` adds a button that runs
-   `lab/NAME.sh` in the browser. After changing either, run `make site`,
+   `lab/NAME.sh` in the browser. For "Change one thing", `lab/NAME.change.sh`
+   runs the same script with one edit (see `lab/change.sh`): ask the reader to
+   predict, then give the button, with the output folded away. After changing either, run `make site`,
    `make vm-test` and `tools/demo_test.mjs` (usage at its top). CI runs both.
 
 `make test` runs the Python examples in the pages and checks every include and

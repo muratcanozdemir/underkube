@@ -40,6 +40,11 @@ const rules = {
     [/charged: \d+ MiB/, "charged: N MiB"], [/^(max|file) \d+$/, "$1 N"],
     [/^(memory\.current:|the file is still there:) \d+/, "$1 N"],
   ],
+  // Without a quota no period is throttled, so those counters must stay at nought.
+  "lab/cpu.change": [
+    [/[\d.]+ CPU-seconds in/, "N CPU-seconds in"], [/pause \d+ ms/, "pause N ms"],
+    [/^(usage_usec) \d+$/, "$1 N"], [/^([ab]): [\d.]+/, "$1: N"],
+  ],
   "lab/namespaces": [...namespaces, [/^(hostname outside is still:) .*/, "$1 H"]],
   // How many retries fit into three seconds depends on the kernel.
   "lab/netpolicy": [[/packets \d+ bytes \d+/, "packets N bytes N"]],
@@ -98,7 +103,7 @@ const optional = /^(Terminated|Killed|Segmentation fault.*|(oom_group_kill|sock_
 function lines(name, text) {
   const counts = new Map();
   for (let line of text.split("\n")) {
-    for (const [pattern, replacement] of [...everywhere, ...(rules[name] || [])])
+    for (const [pattern, replacement] of [...everywhere, ...(rules[name] || rules[name.replace(/\.change$/, "")] || [])])
       line = line.replace(pattern, replacement);
     if (line && !optional.test(line)) counts.set(line, (counts.get(line) || 0) + 1);
   }
