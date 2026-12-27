@@ -95,8 +95,25 @@ something: such a container's memory request
 
 ## Change one thing
 
-Raise the limit, and a leak takes longer to die. Set a memory *request* without
-a limit, and there is no `memory.max` at all: the Pod can take what the node
-has.
+Give the first group 150 MiB instead of 64. Before you run it: how far does the
+program get, and do the other three parts come out any differently?
+
+<div class="vm-lab" data-lab="memory.change"></div>
+
+<details>
+<summary>What it prints</summary>
+
+```text
+{{#include ../lab/out/memory.change.txt}}
+```
+
+</details>
+
+The program holds more and is killed all the same: a higher limit makes a leak
+take longer to die. The other groups have limits of their own, so nothing else
+changes.
+
+In a cluster, set a memory *request* without a limit, and there is no
+`memory.max` at all: the Pod can take what the node has.
 
 <link rel="stylesheet" href="demo/vendor/@xterm/xterm/xterm.css">

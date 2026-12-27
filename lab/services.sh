@@ -48,7 +48,7 @@ table ip services {
 }
 NFT
 conntrack -F >/dev/null 2>&1
-for i in 1 2 3 4; do in_pod client python3 -c "$get"; done
+for i in 1 2 3 4; do in_pod client python3 -c "$get" 2>&1 | tail -1; done
 
 echo
 echo '== what the node remembers about one of them =='
@@ -60,7 +60,7 @@ in_pod client ping -c 1 -W 1 10.96.0.10 | grep transmitted
 
 echo
 echo '== web1 calls the Service that it is behind =='
-for i in 1 2; do in_pod web1 python3 -c "$get"; done
+for i in 1 2; do in_pod web1 python3 -c "$get" 2>&1 | tail -1; done
 echo '-- and with the masquerade taken away --'
 nft flush chain ip services postrouting
 conntrack -F >/dev/null 2>&1

@@ -81,6 +81,12 @@ class BookTest(unittest.TestCase):
                 with self.subTest(page=name):
                     self.assertIn(name, indexed)
 
+    def test_every_linux_demo_has_its_script(self):
+        for name, text in pages().items():
+            for lab in re.findall(r'data-lab="([^"]+)"', text):
+                with self.subTest(page=name, lab=lab):
+                    self.assertTrue((ROOT / "lab" / f"{lab}.sh").is_file())
+
     def test_every_linux_demo_styles_its_terminal(self):
         for name, text in pages().items():
             if 'class="vm-lab"' in text:

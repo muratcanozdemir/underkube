@@ -75,8 +75,22 @@ for every Pod on the node.
 
 ## Change one thing
 
-In the experiment, set `net.ipv4.ip_forward=0` instead of 1. Every attempt now
-times out, after the masquerade rule too. The rule still rewrites the address,
-but the node will not pass the packet on to it.
+Set `net.ipv4.ip_forward=0` instead of 1. Before you run it: which of the
+attempts still work, with masquerade or without?
+
+<div class="vm-lab" data-lab="services.change"></div>
+
+<details>
+<summary>What it prints</summary>
+
+```text
+{{#include ../lab/out/services.change.txt}}
+```
+
+</details>
+
+Every attempt times out. The rule still rewrites the address, but the node will
+not pass the packet on to it. The dead backend no longer looks any different
+from the live one, and there is no connection to remember.
 
 <link rel="stylesheet" href="demo/vendor/@xterm/xterm/xterm.css">
