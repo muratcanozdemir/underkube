@@ -2,6 +2,7 @@
 ok   the limit is still 64 MiB
 ok   the report writer is running
 ok   the cleaner is running
+ok   the report writer is still in the service
 FAIL the worker finishes
 not yet
 
@@ -12,5 +13,6 @@ rm -f /mnt/*.dat
 ok   the limit is still 64 MiB
 ok   the report writer is running
 ok   the cleaner is running
+ok   the report writer is still in the service
 ok   the worker finishes
 repaired

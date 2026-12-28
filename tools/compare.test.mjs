@@ -45,3 +45,28 @@ test("a drop that is no longer counted is noticed", () => {
   const got = saved("lab/bpf_drops").replace(/SOCKET_RCVBUFF: [1-9]\d*/, "SOCKET_RCVBUFF: 0");
   assert.deepEqual(agree("lab/bpf_drops", got).extra, ["SOCKET_RCVBUFF: 0"]);
 });
+
+test("a CPU share that ignores the weights is noticed", () => {
+  const got = saved("lab/cpu").replace("a: 1.0", "a: 2.0").replace("b: 3.0", "b: 2.0");
+  assert.deepEqual(agree("lab/cpu", got).extra, ["a: 2 CPU-seconds", "b: 2 CPU-seconds"]);
+});
+
+test("pressure that does not build is noticed", () => {
+  const got = saved("lab/pressure").replaceAll(/avg10=[\d.]+/g, "avg10=0.00");
+  assert.notDeepEqual(agree("lab/pressure", got).extra, []);
+});
+
+test("a charge that is not there is noticed", () => {
+  const got = saved("lab/memory").replace(/memory\.current: \d+/, "memory.current: 0").replace(/charged: \d+/, "charged: 1024");
+  assert.equal(agree("lab/memory", got).extra.length, 2);
+});
+
+test("neighbours that make nothing wait are noticed", () => {
+  const got = saved("lab/bpf_runqlat").replace(/waits of 1 to 20 ms: [1-9]\d+/, "waits of 1 to 20 ms: 0");
+  assert.deepEqual(agree("lab/bpf_runqlat", got).extra, ["waits of 1 to 20 ms: few"]);
+});
+
+test("a drill that says it in the wrong order is noticed", () => {
+  const got = saved("lab/drill_memory.solved").replace(/^(not yet|repaired)$/gm, (v) => (v === "repaired" ? "not yet" : "repaired"));
+  assert.notDeepEqual(agree("lab/drill_memory.solved", got).extra, []);
+});

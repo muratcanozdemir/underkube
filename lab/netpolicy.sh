@@ -1,5 +1,4 @@
 . /lab/netns.sh
-sysctl -qw net.ipv4.ip_forward=1
 pod client 10.244.0.2
 pod web 10.244.0.11
 in_pod web python3 -m http.server 8080 >/dev/null 2>&1 &
