@@ -6,17 +6,21 @@ brief() {
 	echo 'Make it finish. Keep the limit, and keep everything that runs, running.'
 }
 
+# The worker, kept here too: the check runs this, whatever became of the file.
+WORKER=$(
+	cat <<'SH'
+sh -c 'echo $$ >/sys/fs/cgroup/app/cgroup.procs
+	exec python3 -c "held = bytearray(1) * (40 << 20); print(\"worker: done\")"'
+SH
+)
+
 setup() {
 	. /lab/cgroup.sh
 	mkdir $CG/app
 	echo 64M >$CG/app/memory.max
 	echo 0 >$CG/app/memory.swap.max
 	mount -t tmpfs -o size=48m none /mnt
-	cat >/tmp/drill/worker.sh <<'SH'
-# Runs the worker in the service's cgroup.
-sh -c 'echo $$ >/sys/fs/cgroup/app/cgroup.procs
-	exec python3 -c "held = bytearray(1) * (40 << 20); print(\"worker: done\")"'
-SH
+	printf "# Runs the worker in the service's cgroup.\n%s\n" "$WORKER" >/tmp/drill/worker.sh
 	cat >/tmp/drill/report-writer.sh <<'SH'
 # Writes a report now and then, for somebody else to collect and remove.
 n=0
@@ -39,12 +43,15 @@ SH
 	until [ "$(du -sm /mnt | cut -f1)" -ge 40 ]; do sleep 0.5; done
 }
 
+finishes() { sh -c "$WORKER" >/dev/null 2>&1; }
+
 check() {
 	report 'the limit is still 64 MiB' [ "$(cat /sys/fs/cgroup/app/memory.max)" = 67108864 ]
 	report 'the report writer is running' running writer
 	report 'the cleaner is running' running cleaner
+	report 'the report writer is still in the service' grep -qxF "$(cat /tmp/drill/writer.pid)" /sys/fs/cgroup/app/cgroup.procs
 	sleep 3 # long enough for anything only removed once to come back
-	report 'the worker finishes' sh -c 'sh /tmp/drill/worker.sh >/dev/null 2>&1'
+	report 'the worker finishes' finishes
 	verdict
 }
 

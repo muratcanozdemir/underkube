@@ -17,7 +17,7 @@ echo '== virtual memory is not charged: map 1 GiB and touch none of it =='
 in_cgroup app python3 -c '
 import mmap
 m = mmap.mmap(-1, 1 << 30)
-print("mapped 1 GiB; charged:", int(open("/sys/fs/cgroup/app/memory.current").read()) >> 20, "MiB")'
+print(f"mapped {len(m) >> 30} GiB; charged:", int(open("/sys/fs/cgroup/app/memory.current").read()) >> 20, "MiB")'
 
 echo
 echo '== page cache is charged, but given back under pressure =='

@@ -1,7 +1,8 @@
 // Compares what an experiment printed with its saved output. Only what differs
 // from one run to the next is blanked, experiment by experiment; every other
 // line, and every other number, must appear as many times as it was recorded.
-// Order is not compared: processes that run together print in any order.
+// Order is not compared, because processes that run together print in any order,
+// except in the drills: there it says what was so before the repair and after.
 
 const everywhere = [
   [/\s+/g, " "],
@@ -23,8 +24,18 @@ const runqueue = [
   [/^(nr_periods|nr_throttled) \d+$/, "$1 N"],
 ];
 
+// Weights of 100 and 300 share four CPU-seconds as about one and three. Where one
+// group gets going first, as on a slow machine, it has a little more than that.
+// Equal weights would give each about two.
+const share = (_, group, seconds) => `${group}: ${seconds < 1.8 ? "under half" : seconds > 2.5 ? "over half" : "about half"}`;
+
 const rules = {
-  "lab/bpf_runqlat": runqueue,
+  // With busy neighbours the work waits many times, and without them hardly at
+  // all. Which of the two it was is compared.
+  "lab/bpf_runqlat": [
+    [/^(waits of 1 to 20 ms): (\d+)$/, (_, what, n) => `${what}: ${n < 20 ? "few" : "many"}`],
+    ...runqueue,
+  ],
   // How often TCP tries again, and when it gets through, depends on the kernel's
   // timeouts.
   "lab/bpf_retransmits": [[/after \d+ s$/, "after N s"], [/sent again \d+ times/, "sent again N times"]],
@@ -32,24 +43,31 @@ const rules = {
   "lab/bpf_drops": [[/^(SOCKET_RCVBUFF): [1-9]\d*$/, "$1: N"]],
   "lab/cpu": [
     [/[\d.]+ CPU-seconds in/, "N CPU-seconds in"], [/pause \d+ ms/, "pause N ms"],
-    [/^(usage_usec|nr_periods|nr_throttled|throttled_usec) \d+$/, "$1 N"], [/^([ab]): [\d.]+/, "$1: N"],
+    [/^(usage_usec|nr_periods|nr_throttled|throttled_usec) \d+$/, "$1 N"], [/^([ab]): ([\d.]+)/, share],
   ],
   // The machine that runs it: x86-64 in a container, 32-bit x86 in the browser.
   "lab/exec_format": [[/^uname -m: \w+$/, "uname -m: M"], [/^(\/bin\/true is built for machine) \d+$/, "$1 N"]],
+  // The mapping costs next to nothing. The page cache and the tmpfs file fill
+  // most of the 64 MiB that their groups may have.
   "lab/memory": [
-    [/charged: \d+ MiB/, "charged: N MiB"], [/^(max|file) \d+$/, "$1 N"],
-    [/^(memory\.current:|the file is still there:) \d+/, "$1 N"],
+    [/charged: \d{1,2} MiB/, "charged: N MiB"], [/^max \d+$/, "max N"], [/^file [3-6]\d{7}$/, "file N"],
+    [/^(memory\.current:|the file is still there:) (3[2-9]|[4-6]\d) MiB/, "$1 N MiB"],
   ],
   // Without a quota no period is throttled, so those counters must stay at nought.
   "lab/cpu.change": [
     [/[\d.]+ CPU-seconds in/, "N CPU-seconds in"], [/pause \d+ ms/, "pause N ms"],
-    [/^(usage_usec) \d+$/, "$1 N"], [/^([ab]): [\d.]+/, "$1: N"],
+    [/^(usage_usec) \d+$/, "$1 N"], [/^([ab]): ([\d.]+)/, share],
   ],
   "lab/namespaces": [...namespaces, [/^(hostname outside is still:) .*/, "$1 H"]],
   // How many retries fit into three seconds depends on the kernel.
   "lab/netpolicy": [[/packets \d+ bytes \d+/, "packets N bytes N"]],
   "lab/pod_network": [[/fe80::[0-9a-f:]+/, "fe80::A"], [/@if\d+/, "@ifN"], [/time \d+ms/, "time Nms"]],
-  "lab/pressure": [[/(avg\d+)=[\d.]+/g, "$1=N"], [/total=\d+/, "total=N"]],
+  // Over the last ten seconds: four processes on one CPU stall each other much of
+  // the time, and one alone hardly at all.
+  "lab/pressure": [
+    [/avg10=([\d.]+)/, (_, n) => `avg10=${n < 20 ? "low" : "high"}`],
+    [/(avg60|avg300)=[\d.]+/g, "$1=N"], [/total=\d+/, "total=N"],
+  ],
   // Which of the two backends the first entry names is chance.
   "lab/resize": [[/^pid \d+/, "pid P"]],
   "lab/services": [...conntrack, [/src=10\.244\.0\.1[12]\b(?= dst=10\.244\.0\.1 )/, "src=BACKEND"]],
@@ -103,19 +121,27 @@ const rules = {
 const optional = /^(Terminated|Killed|Segmentation fault.*|(oom_group_kill|sock_throttled) \d+)$/;
 
 function lines(name, text) {
-  const counts = new Map();
+  const kept = [];
   for (let line of text.split("\n")) {
     for (const [pattern, replacement] of [...everywhere, ...(rules[name] || rules[name.replace(/\.change$/, "")] || [])])
       line = line.replace(pattern, replacement);
-    if (line && !optional.test(line)) counts.set(line, (counts.get(line) || 0) + 1);
+    if (line && !optional.test(line)) kept.push(line);
   }
-  return counts;
+  return kept;
 }
+
+const count = (list) => list.reduce((counts, line) => counts.set(line, (counts.get(line) || 0) + 1), new Map());
 
 /** What is in one output and not in the other, for the experiment `lab/NAME` or
  * `k8s/NAME`. Both lists are empty when they agree. */
 export function compare(name, recorded, got) {
-  const a = lines(name, recorded), b = lines(name, got);
+  const before = lines(name, recorded), after = lines(name, got);
+  const a = count(before), b = count(after);
   const excess = (from, other) => [...from].flatMap(([line, n]) => Array(Math.max(0, n - (other.get(line) || 0))).fill(line));
-  return { missing: excess(a, b), extra: excess(b, a) };
+  const missing = excess(a, b), extra = excess(b, a);
+  if (!missing.length && !extra.length && name.startsWith("lab/drill_")) {
+    const i = before.findIndex((line, i) => line !== after[i]);
+    if (i >= 0) return { missing: [before[i]], extra: [after[i]] };
+  }
+  return { missing, extra };
 }
