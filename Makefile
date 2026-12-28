@@ -57,6 +57,20 @@ cluster-down: ## delete the clusters
 	kind delete cluster --name underkube
 	kind delete cluster --name underkube-two --kubeconfig $(KUBECONFIG)-two
 
-outputs: image ## run every experiment again and rewrite its saved output (needs `make cluster cluster-two`)
-	for n in $(LABS); do echo $$n; sh lab/run.sh $$n >lab/out/$$n.txt 2>&1 || exit 1; done
-	for n in $(CLUSTER) $(CLUSTER2); do echo $$n; sh k8s/run.sh $$n >k8s/out/$$n.txt 2>&1 || exit 1; done
+outputs: outputs-lab outputs-k8s-1 outputs-k8s-2 ## run every experiment again and rewrite its saved output (needs `make cluster cluster-two`)
+
+# The three parts of `outputs`, which CI runs side by side. The first half of the
+# cluster's experiments is named here; the second is all the others.
+CLUSTER_1 = crashloop configmap eviction rollout
+CLUSTER_2 = $(filter-out $(CLUSTER_1),$(CLUSTER)) $(CLUSTER2)
+# run DIRECTORY, NAMES
+run = for n in $(2); do echo $$n; sh $(1)/run.sh $$n >$(1)/out/$$n.txt 2>&1 || exit 1; done
+
+outputs-lab: image
+	$(call run,lab,$(LABS))
+
+outputs-k8s-1: image
+	$(call run,k8s,$(CLUSTER_1))
+
+outputs-k8s-2: image
+	$(call run,k8s,$(CLUSTER_2))

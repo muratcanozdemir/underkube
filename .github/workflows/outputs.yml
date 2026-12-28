@@ -13,24 +13,40 @@ on:
 permissions:
   contents: read
 
+# Three parts side by side, each on a runner of its own. The containers need no
+# cluster; the cluster's experiments are halved, and only the second half has the
+# one of two nodes.
 jobs:
   outputs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - part: lab
+          - part: k8s-1
+            clusters: cluster
+          - part: k8s-2
+            clusters: cluster cluster-two
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: kind version && kubectl version --client
+      - if: matrix.clusters
+        run: kind version && kubectl version --client
       # k8s/swap.sh gives a container a share of the machine's swap. The share of
       # what the runner comes with is small, and the container is sometimes killed.
-      - run: |
+      - if: matrix.clusters
+        run: |
           sudo fallocate -l 8G /underkube.swap
           sudo chmod 600 /underkube.swap
           sudo mkswap /underkube.swap
           sudo swapon /underkube.swap
           swapon --show
-      - run: make cluster cluster-two
-      - run: make outputs
+      - if: matrix.clusters
+        run: make ${{ matrix.clusters }}
+      - run: make outputs-${{ matrix.part }}
+      # What this part did not run is as committed, and agrees.
       - if: ${{ !cancelled() }}
         run: node tools/check_outputs.mjs
