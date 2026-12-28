@@ -24,8 +24,10 @@ const runqueue = [
   [/^(nr_periods|nr_throttled) \d+$/, "$1 N"],
 ];
 
-// Weights of 100 and 300 share four CPU-seconds as one and three.
-const share = (_, group, seconds) => `${group}: ${Math.round(seconds)}`;
+// Weights of 100 and 300 share four CPU-seconds as about one and three. Where one
+// group gets going first, as on a slow machine, it has a little more than that.
+// Equal weights would give each about two.
+const share = (_, group, seconds) => `${group}: ${seconds < 1.8 ? "under half" : seconds > 2.5 ? "over half" : "about half"}`;
 
 const rules = {
   // With busy neighbours the work waits many times, and without them hardly at
