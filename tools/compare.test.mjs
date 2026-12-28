@@ -48,11 +48,11 @@ test("a drop that is no longer counted is noticed", () => {
 
 test("a CPU share that ignores the weights is noticed", () => {
   const got = saved("lab/cpu").replace("a: 1.0", "a: 2.0").replace("b: 3.0", "b: 2.0");
-  assert.deepEqual(agree("lab/cpu", got).extra, ["a: about half CPU-seconds", "b: about half CPU-seconds"]);
+  assert.deepEqual(agree("lab/cpu", got).extra, ["b: half or less CPU-seconds"]);
 });
 
 test("a slow machine's CPU shares pass", () => {
-  const got = saved("lab/cpu").replace("a: 1.0", "a: 1.5").replace("b: 3.0", "b: 3.1");
+  const got = saved("lab/cpu").replace("a: 1.0", "a: 1.8").replace("b: 3.0", "b: 3.2");
   assert.deepEqual(agree("lab/cpu", got), { missing: [], extra: [] });
 });
 
