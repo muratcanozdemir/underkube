@@ -24,10 +24,14 @@ const runqueue = [
   [/^(nr_periods|nr_throttled) \d+$/, "$1 N"],
 ];
 
-// Weights of 100 and 300 share four CPU-seconds as about one and three. Where one
-// group gets going first, as on a slow machine, it has a little more than that.
-// Equal weights would give each about two.
-const share = (_, group, seconds) => `${group}: ${seconds < 1.8 ? "under half" : seconds > 2.5 ? "over half" : "about half"}`;
+// Weights of 100 and 300 share four CPU-seconds as about one and three. The first
+// group also has the CPU to itself while the second is starting, which on a slow
+// machine is a good while, so its figure is not compared. The second has clearly
+// more than half; with equal weights it would have half at most.
+const share = [
+  [/^a: [\d.]+/, "a: N"],
+  [/^b: ([\d.]+)/, (_, seconds) => `b: ${seconds > 2.5 ? "over half" : "half or less"}`],
+];
 
 const rules = {
   // With busy neighbours the work waits many times, and without them hardly at
@@ -43,7 +47,7 @@ const rules = {
   "lab/bpf_drops": [[/^(SOCKET_RCVBUFF): [1-9]\d*$/, "$1: N"]],
   "lab/cpu": [
     [/[\d.]+ CPU-seconds in/, "N CPU-seconds in"], [/pause \d+ ms/, "pause N ms"],
-    [/^(usage_usec|nr_periods|nr_throttled|throttled_usec) \d+$/, "$1 N"], [/^([ab]): ([\d.]+)/, share],
+    [/^(usage_usec|nr_periods|nr_throttled|throttled_usec) \d+$/, "$1 N"], ...share,
   ],
   // The machine that runs it: x86-64 in a container, 32-bit x86 in the browser.
   "lab/exec_format": [[/^uname -m: \w+$/, "uname -m: M"], [/^(\/bin\/true is built for machine) \d+$/, "$1 N"]],
@@ -56,7 +60,7 @@ const rules = {
   // Without a quota no period is throttled, so those counters must stay at nought.
   "lab/cpu.change": [
     [/[\d.]+ CPU-seconds in/, "N CPU-seconds in"], [/pause \d+ ms/, "pause N ms"],
-    [/^(usage_usec) \d+$/, "$1 N"], [/^([ab]): ([\d.]+)/, share],
+    [/^(usage_usec) \d+$/, "$1 N"], ...share,
   ],
   "lab/namespaces": [...namespaces, [/^(hostname outside is still:) .*/, "$1 H"]],
   // How many retries fit into three seconds depends on the kernel.
